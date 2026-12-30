@@ -6,7 +6,7 @@ A web app for a small noodle shop: guests order by scanning a QR code on the tab
 
 > This is a portfolio demo. The shop Sen Uan Khao Uan (เส้นอ้วนข้าวอ้วน) and all sales, costs and staff names in it are made up. It is not in use at a real shop. The app's screens are in Thai. **Staff access available on request.**
 >
-> **Live demo:** `LIVE_DEMO_URL`
+> **[Open the live demo](https://noodle-pos-demo.wuttikornuptown.workers.dev)**
 
 This repository is a copy without the commit history. The app is developed in a private repository, where 119 pull requests had been merged when this copy was made on 30 December 2026.
 
