@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- T5.2: customer links carry the table's secret token (/t/{token}).
+         Send no Referer from any page, so the token never reaches another
+         site or a log. Set here, for the whole app, so it is in force before
+         the first request; the staff pages need no Referer either. -->
+    <meta name="referrer" content="no-referrer" />
+    <!-- T8.1 (Q15 ก): ask search engines not to index any page or follow links
+         (receipt links /r/{token} are secret). The X-Robots-Tag header and
+         throttling of /r/ are host settings: T9.2. -->
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#013a19" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>%SHOP_NAME%</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

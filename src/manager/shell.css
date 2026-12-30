@@ -1,0 +1,76 @@
+/* Around the manager's pages (ManagerShell.tsx). The frame on light green, its
+ * colours and the rail are the waiter screen's (waiter.css "The wide screen",
+ * staff-rail.css). Narrow, the two boxes are not there for the layout. */
+.mw,
+.mw-page {
+  display: contents;
+}
+#root > .mw[data-wide] {
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+}
+.mw[data-wide] .mw-page {
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden auto;
+  scrollbar-width: thin; /* its colours: index.css (there is no --line out here) */
+}
+.mw[data-wide] .mw-page > .wt {
+  min-height: 100%;
+  background: none;
+}
+.mw[data-wide] .mw-page > .wt > .wt-header {
+  padding: 28px 30px 8px;
+  background: none;
+}
+.mw[data-wide] .mw-page .wt-title {
+  font-size: 34px;
+}
+.mw[data-wide] .mw-page > .wt > .wt-main {
+  width: auto;
+  margin: 0;
+  padding: 12px 30px 120px;
+}
+
+/* The sheets are in the middle of a wide screen. */
+.mw[data-wide] .wt-overlay {
+  align-items: center;
+}
+.mw[data-wide] .wt-sheet {
+  box-sizing: border-box;
+  width: 480px;
+  padding: 26px 28px;
+  border-radius: 30px;
+}
+
+/* Narrow: the white head of the three pages (ManagerHead.tsx) */
+.mw:not([data-wide]) .mw-head {
+  padding: 12px 16px;
+  gap: 12px;
+}
+.wt .mw-head .wt-title {
+  font-size: 25px;
+  white-space: nowrap;
+}
+
+/* The kitchen screen in the frame: it has the frame of its own no more. */
+#root:has(> .mw) {
+  width: auto;
+  border-inline: none;
+  text-align: left;
+}
+.mw[data-wide] .mw-page > .kb {
+  min-height: 100%;
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+/* the rail has the cartoon */
+.mw[data-wide] .kb-mascot {
+  display: none;
+}
+.mw[data-wide] .kb-notices {
+  left: calc(var(--rail) + var(--edge));
+  right: var(--edge);
+  bottom: var(--edge);
+}

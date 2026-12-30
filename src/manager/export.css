@@ -1,0 +1,100 @@
+/* T9.4 part 3: /manager/export. The header and buttons are the waiter screen's
+ * (waiter.css, imported by ExportPage); the colours are its variables, no
+ * colour is written here. Every class starts with mx-, so nothing else changes. */
+.mx .wt-main {
+  box-sizing: border-box;
+  width: min(100%, 640px);
+  margin-inline: auto;
+}
+
+.mx-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 12px;
+}
+.mx-day {
+  flex: 0 1 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: 700;
+}
+.mx-day input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 54px;
+  padding: 0 18px;
+  border: 2px solid var(--muted);
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--text);
+  font: 400 17px var(--font-body);
+}
+
+.mx .mx-showing {
+  color: var(--muted);
+}
+
+.mx-warning {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 18px;
+  background: var(--orange-bg);
+  color: var(--orange-text);
+  font-weight: 700;
+}
+
+.mx-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  gap: 16px;
+}
+.mx .wt-main .wt-btn {
+  border-radius: 17px;
+}
+.mx-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  justify-content: center;
+  min-height: 60px;
+  padding: 18px 20px;
+  background: var(--card);
+  border-radius: 26px;
+  box-shadow: var(--lift);
+}
+.mx-card-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.mx .mx-name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font: 600 19px/1.3 var(--font-head);
+  color: inherit;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+}
+.mx-count {
+  color: var(--muted);
+  font: 400 16px var(--font-body);
+}
+.mx-download {
+  flex: none;
+}
+
+.mx-problem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<g stroke-linecap="round" stroke-linejoin="round">
+ <path fill="#c9561a" d="M10 512C14 420 110 380 256 380s242 40 246 132z"/>
+ <ellipse cx="66" cy="216" rx="26" ry="32" fill="#eeb07c"/><ellipse cx="446" cy="216" rx="26" ry="32" fill="#eeb07c"/>
+ <path fill="#f7cda0" d="M256 60c106 0 166 66 176 152 40 26 56 66 50 108-10 70-92 112-226 112S40 390 30 320c-6-42 10-82 50-108C90 126 150 60 256 60z"/>
+ <path fill="none" stroke="#eeb07c" stroke-width="11" d="M52 372q20 24 52 32M460 372q-20 24-52 32"/>
+ <path fill="#33221c" d="M76 214C70 104 142 34 262 36c110 2 180 70 174 178-14-14-24-34-30-60-40 6-84-4-116-30-40 30-104 42-160 34-10 34-28 60-54 56z"/>
+ <path fill="none" stroke="#33221c" stroke-width="13" d="M250 40c-8-16 0-28 16-30"/>
+ <ellipse cx="98" cy="318" rx="42" ry="28" fill="#f09a78" opacity=".75"/><ellipse cx="414" cy="318" rx="42" ry="28" fill="#f09a78" opacity=".75"/>
+ <path fill="none" stroke="#33221c" stroke-width="11" d="M134 172q30-20 58-6M320 166q28-14 58 6"/>
+ <g fill="#fff" fill-opacity=".55" stroke="#33221c" stroke-width="13"><circle cx="172" cy="234" r="50"/><circle cx="340" cy="234" r="50"/></g>
+ <path fill="none" stroke="#33221c" stroke-width="13" d="M222 228q34-20 68 0M122 228l-40-10M390 228l40-10"/>
+ <path fill="none" stroke="#33221c" stroke-width="13" d="M146 242q26-32 52 0M314 242q26-32 52 0"/>
+ <path fill="none" stroke="#eeb07c" stroke-width="12" d="M236 274q20 16 40 0"/>
+ <ellipse cx="256" cy="316" rx="34" ry="25" fill="#7c2417"/>
+ <g fill="none"><path stroke="#c9561a" stroke-width="66" stroke-linecap="butt" d="M256 318v90"/>
+ <path stroke="#f2b33d" stroke-width="15" d="M233 316v96M256 312v100M279 316v96"/></g>
+</g><g stroke-linecap="round" stroke-linejoin="round">
+ <path fill="#f2b33d" stroke="#c9561a" stroke-width="7" d="M124 414c10-34 46-36 62-14 14-28 54-28 70-4 16-24 56-24 70 4 16-22 52-20 62 14z"/>
+ <path fill="none" stroke="#6b3a1c" stroke-width="14" d="M284 372L462 282M292 392L476 318"/>
+ <circle cx="444" cy="318" r="0"/>
+ <path fill="#f7f1e3" d="M92 408h328a12 12 0 0 1 12 12c0 44-22 76-56 92H136c-34-16-56-48-56-92a12 12 0 0 1 12-12z"/>
+ <path fill="none" stroke="#c9561a" stroke-width="15" d="M116 450c24 24 46 24 70 0s46-24 70 0 46 24 70 0 46-24 70 0"/>
+</g>
+</svg>

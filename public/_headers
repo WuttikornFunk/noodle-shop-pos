@@ -1,0 +1,29 @@
+# T9.2 part C1: web security headers. Cloudflare Workers reads this file from the
+# build output (Vite copies public/ into dist/). Checked by
+# tests/unit/security-headers.test.ts. No local address goes in this file.
+#
+# The CSP is enforced: the browser blocks what is not listed. npm run test:csp
+# runs the built site under this very file. If something is blocked, fix the
+# code that broke the rule, never loosen the rule. Going back to report-only:
+# docs/deploy-demo.md, 4.4.
+#
+# connect-src: the test project and the real project, https (REST, Auth) and
+# wss (Realtime), named one by one. The demo site and the real site are built
+# from the same file, so both hosts are listed.
+# X-Frame-Options: DENY says the same as frame-ancestors, for old browsers.
+# Not turned off in Permissions-Policy: wake-lock (kitchen screen) and
+# clipboard-write (waiter copy button).
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src https://realprojectref000000.supabase.co wss://realprojectref000000.supabase.co https://demoprojectref000000.supabase.co wss://demoprojectref000000.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  X-Robots-Tag: noindex, nofollow
+
+# Receipt and table links carry a secret token in the URL.
+/t/*
+  Cache-Control: no-store
+
+/r/*
+  Cache-Control: no-store

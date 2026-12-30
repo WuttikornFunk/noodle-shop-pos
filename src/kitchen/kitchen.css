@@ -1,0 +1,698 @@
+/* T6.1 kitchen screen. Design: docs/design/kitchen-ui.md.
+ * The colours are the customer pages' (docs/design/customer-ui.md), copied
+ * into this one block; no colour is written anywhere else in this file.
+ * Scoped to .kb so the other staff pages keep their own look. */
+.kb {
+  --green: #013a19;
+  --cream: #f1ead9; /* --green on it 10.9:1 */
+  --page: #fbf8f0;
+  --card: #ffffff;
+  --line: #e3d8bf;
+  --text: #1a2419;
+  --muted: #4a5547;
+  --orange-text: #9a3f0e;
+  --orange-bg: #fcebdd;
+  --orange-deep: #b4501a; /* white on it 5.1:1 */
+  --red: #8e1b1b; /* white on it 9.0:1; on white 9.0:1 */
+  --red-bg: #fbeaea;
+  --gold: #f2b33d;
+  --note-bg: #fff4d6; /* --text on it 14.6:1 */
+  --chip: #efe6d2;
+  --rows: #faf6ec; /* --muted on it 7.2:1 */
+  --live: #e2efe4; /* --green on it 10.9:1 */
+  --disabled: #6b7268; /* white on it 5.0:1 */
+  --lift: 0 10px 30px rgba(74, 60, 20, 0.1);
+  --on-dark: #ffffff;
+  --shadow: rgba(0, 0, 0, 0.25); /* bottom bars (T6.2) */
+
+  --font-head: 'Kanit', system-ui, sans-serif;
+  --font-body: 'Sarabun', system-ui, sans-serif;
+
+  box-sizing: border-box;
+  color-scheme: light;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
+  background: var(--page);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 18px;
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-align: left;
+}
+
+/* The screen owns the whole width: undo the staff layout of #root. */
+body:has(.kb) {
+  background: #fbf8f0; /* body is outside .kb */
+}
+#root:has(> .kb) {
+  width: auto;
+  border-inline: none;
+  text-align: left;
+}
+
+.kb h1,
+.kb h2 {
+  font-family: var(--font-head);
+  color: inherit;
+  letter-spacing: normal;
+  margin: 0;
+}
+.kb p {
+  margin: 0;
+}
+
+/* Header ------------------------------------------------------------------ */
+.kb-header {
+  background: var(--card);
+  color: var(--text);
+  padding: 12px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+}
+.kb-header-main,
+.kb-header-side {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+.kb-header-side {
+  margin-left: auto;
+}
+.kb-mascot {
+  box-sizing: border-box;
+  width: 56px;
+  height: 56px;
+  padding: 7px 4px 0;
+  border-radius: 50%;
+  background: var(--orange-bg);
+}
+.kb-title {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.kb-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border-radius: 999px;
+  padding: 3px 12px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.kb-live--on {
+  background: var(--live);
+  color: var(--green);
+}
+.kb-live--off {
+  background: var(--red);
+  color: var(--on-dark);
+}
+.kb-live-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.kb-late {
+  border-radius: 18px;
+  padding: 9px 16px;
+  background: var(--red);
+  color: var(--on-dark);
+  font: 600 18px/1.4 var(--font-head);
+  white-space: nowrap;
+}
+.kb-user {
+  font-size: 16px;
+}
+.kb-signout {
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 18px;
+  border: 2px solid var(--green);
+  background: transparent;
+  color: var(--green);
+  font: 600 16px var(--font-head);
+  cursor: pointer;
+}
+.kb :is(button, a):focus-visible {
+  outline: 3px solid var(--orange-deep);
+  outline-offset: 2px;
+}
+
+/* Start / connecting / cannot connect / empty ------------------------------ */
+.kb-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 32px 16px;
+  text-align: center;
+}
+.kb-start {
+  min-height: 96px;
+  width: min(100%, 420px);
+  border: none;
+  border-radius: 20px;
+  background: var(--green);
+  color: var(--on-dark);
+  font: 700 32px/1.2 var(--font-head);
+  box-shadow: 0 6px 0 #00200d; /* darker --green */
+  cursor: pointer;
+}
+.kb-start:active {
+  transform: translateY(3px);
+  box-shadow: 0 3px 0 #00200d;
+}
+.kb-hint {
+  max-width: 420px;
+  color: var(--muted);
+  font-size: 18px;
+}
+.kb-big {
+  font: 700 40px/1.3 var(--font-head);
+}
+.kb-big--muted {
+  color: var(--muted);
+  font-size: 32px;
+}
+.kb-empty {
+  padding: 12svh 16px;
+  text-align: center;
+  color: var(--muted);
+}
+.kb-retry {
+  min-height: 56px;
+  padding: 0 28px;
+  border-radius: 14px;
+  border: 2px solid var(--green);
+  background: var(--card);
+  color: var(--green);
+  font: 700 22px var(--font-head);
+  cursor: pointer;
+}
+
+/* "เชื่อมต่อหลุด" banner -------------------------------------------------- */
+.kb-banner {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--red);
+  color: var(--on-dark);
+  padding: 12px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+.kb-banner-text {
+  font: 700 20px/1.35 var(--font-head);
+}
+.kb-banner-time {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* Board ------------------------------------------------------------------- */
+.kb-main {
+  flex: 1;
+  padding: 16px;
+}
+/* Not current: grey and dashed (no opacity on text, contrast stays). */
+.kb-main--stale .kb-card {
+  filter: grayscale(1);
+  border-style: dashed;
+  border-color: var(--muted);
+}
+/* One width for all, one height in each row: a long order makes the cards
+ * beside it higher, not the other rows. Nothing is cut. */
+.kb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: 16px;
+}
+
+.kb-card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 340px;
+  padding: 16px;
+  border: 3px solid transparent;
+  border-radius: 28px;
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+/* Waited LONG_WAIT_MINUTES or more. The ring is a shadow: it takes no room. */
+.kb-card.kb-card--late {
+  box-shadow:
+    0 0 0 3px var(--red),
+    var(--lift);
+}
+.kb-card--shake:not(.kb-card--flash) {
+  animation: kb-shake 0.7s ease-in-out 0.45s 2;
+}
+@keyframes kb-shake {
+  0%,
+  100% {
+    transform: none;
+  }
+  15% {
+    transform: translateX(-6px) rotate(-0.7deg);
+  }
+  30% {
+    transform: translateX(6px) rotate(0.7deg);
+  }
+  45% {
+    transform: translateX(-5px) rotate(-0.5deg);
+  }
+  60% {
+    transform: translateX(5px) rotate(0.5deg);
+  }
+  80% {
+    transform: translateX(-2px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kb-card--shake:not(.kb-card--flash) {
+    animation: none;
+  }
+}
+.kb-card--new {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px var(--green);
+}
+.kb-card--flash {
+  border-color: var(--red);
+  animation: kb-flash 0.8s ease-in-out 0s 6 alternate;
+}
+@keyframes kb-flash {
+  from {
+    box-shadow: 0 0 0 0 var(--red);
+    background: var(--card);
+  }
+  to {
+    box-shadow: 0 0 0 6px var(--red);
+    background: var(--red-bg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kb-card.kb-card--flash {
+    animation: none;
+    box-shadow: 0 0 0 6px var(--red);
+    background: var(--red-bg);
+  }
+}
+
+.kb-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.kb-table {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.kb-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  padding-top: 4px;
+}
+.kb-status {
+  border-radius: 14px;
+  padding: 4px 12px;
+  font: 600 18px/1.4 var(--font-head);
+  white-space: nowrap;
+}
+.kb-status--pending {
+  background: var(--orange-bg);
+  color: var(--orange-text);
+}
+.kb-status--cooking {
+  background: var(--green);
+  color: var(--on-dark);
+}
+.kb-time {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 17px;
+}
+.kb-wait {
+  color: var(--text);
+  font: 700 20px/1.3 var(--font-head);
+}
+.kb-wait--long {
+  color: var(--red);
+}
+
+.kb-items {
+  flex: 1;
+  list-style: none;
+  margin: 12px 0 14px;
+  padding: 4px 12px;
+  border-radius: 22px;
+  background: var(--rows);
+}
+.kb-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  padding: 11px 0;
+}
+.kb-qty {
+  box-sizing: border-box;
+  min-width: 56px;
+  padding: 6px 9px;
+  border-radius: 12px;
+  background: var(--green);
+  color: var(--on-dark);
+  font: 700 24px/1.2 var(--font-head);
+  text-align: center;
+  white-space: nowrap;
+}
+.kb-dish {
+  min-width: 0;
+  padding-top: 3px;
+}
+.kb-dish-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.kb-dish-name {
+  font: 600 22px/1.3 var(--font-head);
+  overflow-wrap: anywhere;
+}
+.kb-options {
+  margin-top: 2px;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.kb-note {
+  margin-top: 6px;
+  padding: 4px 10px;
+  border-left: 5px solid var(--gold);
+  border-radius: 11px;
+  background: var(--note-bg);
+  font-size: 19px;
+  font-weight: 700;
+}
+.kb-note-label {
+  font-weight: 600;
+}
+
+.kb-tag {
+  border-radius: 6px;
+  padding: 1px 8px;
+  font: 700 17px/1.4 var(--font-head);
+  white-space: nowrap;
+}
+.kb-tag--takeaway {
+  background: var(--orange-deep);
+  color: var(--on-dark);
+}
+.kb-tag--cancelled {
+  background: var(--red);
+  color: var(--on-dark);
+}
+
+/* A cancelled dish stays, struck through, in --muted (7.9:1 on white). */
+.kb-item--cancelled .kb-dish-name,
+.kb-item--cancelled .kb-options,
+.kb-item--cancelled .kb-note {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+.kb-item--cancelled .kb-qty {
+  background: var(--disabled);
+  text-decoration: line-through;
+}
+.kb-item--cancelled .kb-note {
+  background: var(--chip);
+  border-left-color: var(--muted);
+}
+
+/* Wider screens: the page stands in a rounded frame on light green. */
+@media (min-width: 900px) {
+  body:has(.kb) {
+    background:
+      radial-gradient(circle at calc(100% - 30px) 20px, #f2b33d 150px, transparent 150.5px), /* = --gold */
+      radial-gradient(circle at 0 calc(100% - 10px), transparent 66px, #c9561a 66.5px 110px, transparent 110.5px),
+      #dfe9dc;
+    background-attachment: fixed;
+  }
+  .kb {
+    min-height: calc(100svh - 36px);
+    margin: 18px;
+    border-radius: 34px;
+    overflow: clip;
+    box-shadow: 0 24px 60px rgba(1, 58, 25, 0.16);
+  }
+  .kb-header {
+    padding: 16px 28px;
+  }
+  .kb-main {
+    padding: 24px 28px;
+  }
+  .kb-grid {
+    gap: 20px;
+  }
+}
+
+/* T6.2 -------------------------------------------------------------------- */
+
+/* Tabs in the header: "กำลังทำอยู่ (N)" / "เสร็จแล้ววันนี้". */
+.kb-tabs {
+  position: relative;
+  box-sizing: border-box;
+  order: 1; /* its own line on a phone */
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 5px;
+  border-radius: 22px;
+  background: var(--cream);
+}
+.kb-slider {
+  position: absolute;
+  inset: 5px 50% 5px 5px;
+  border-radius: 18px;
+  background: var(--green);
+  transition: transform 0.4s cubic-bezier(0.3, 1.25, 0.5, 1);
+}
+.kb-tabs[data-tab='done'] .kb-slider {
+  transform: translateX(100%);
+}
+.kb-tab {
+  position: relative;
+  min-height: 52px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 18px;
+  background: none;
+  color: var(--text);
+  font: 600 18px/1.2 var(--font-head);
+  transition: color 0.25s;
+  cursor: pointer;
+}
+.kb-tab--on {
+  color: var(--on-dark);
+}
+.kb-late {
+  order: 1;
+}
+@media (min-width: 768px) {
+  .kb-tabs,
+  .kb-late {
+    order: 0;
+  }
+  .kb-tabs {
+    width: 366px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kb-slider,
+  .kb-tab {
+    transition: none;
+  }
+}
+
+/* Buttons at the bottom of a card, on one line across the row. */
+.kb-actions {
+  display: flex;
+  gap: 10px;
+}
+.kb-btn {
+  flex: 1 1 0;
+  min-height: 62px;
+  border-radius: 20px;
+  border: 2px solid var(--green);
+  background: var(--card);
+  color: var(--green);
+  font: 700 22px/1.2 var(--font-head);
+  cursor: pointer;
+}
+.kb-btn--primary {
+  border-color: var(--orange-deep);
+  background: var(--orange-deep);
+  color: var(--on-dark);
+}
+.kb-btn:disabled {
+  cursor: progress;
+  border-style: dashed;
+}
+.kb-btn--primary:disabled {
+  background: var(--muted); /* white on it 7.8:1 */
+  border-color: var(--muted);
+}
+.kb-btn:not(.kb-btn--primary):disabled {
+  color: var(--muted);
+  border-color: var(--muted);
+}
+/* "busy": a small spinning ring after the label. */
+.kb-btn[aria-busy='true']::after,
+.kb-undo-btn[aria-busy='true']::after {
+  content: '';
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-left: 8px;
+  vertical-align: -0.1em;
+  border: 3px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: kb-spin 0.8s linear infinite;
+}
+@keyframes kb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kb-btn[aria-busy='true']::after,
+  .kb-undo-btn[aria-busy='true']::after {
+    animation: none;
+  }
+}
+
+/* Done tab: compact cards. */
+.kb-card.kb-card--done {
+  min-height: 260px;
+}
+.kb-table--small {
+  font-size: 28px;
+}
+.kb-done-at {
+  padding-top: 6px;
+  font: 700 19px/1.3 var(--font-head);
+  color: var(--green);
+  white-space: nowrap;
+}
+.kb-items--compact .kb-item {
+  padding: 6px 0;
+}
+.kb-items--compact .kb-qty {
+  min-width: 48px;
+  font-size: 20px;
+}
+.kb-items--compact .kb-dish-name {
+  font-size: 19px;
+}
+.kb-items--compact .kb-options,
+.kb-items--compact .kb-note {
+  font-size: 17px;
+}
+
+/* Bottom bars: the failure message and "เสร็จ {โต๊ะ} · เลิกทำ". */
+.kb-main {
+  padding-bottom: 160px; /* room above the bars */
+}
+.kb-notices {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 12px calc(12px + env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+.kb-notice,
+.kb-undo {
+  pointer-events: auto;
+  box-sizing: border-box;
+  width: min(100%, 560px);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px 10px 16px;
+  border-radius: 20px;
+  color: var(--on-dark);
+  font: 700 20px/1.35 var(--font-head);
+  box-shadow: 0 6px 18px var(--shadow);
+}
+.kb-notice {
+  background: var(--red);
+}
+.kb-undo {
+  background: var(--text); /* white on it 16:1 */
+}
+.kb-notice-close,
+.kb-undo-btn {
+  flex: none;
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: 14px;
+  border: 2px solid var(--on-dark);
+  background: transparent;
+  color: var(--on-dark);
+  font: 700 19px var(--font-head);
+  cursor: pointer;
+}
+.kb-undo-btn {
+  border-color: var(--gold);
+  background: var(--gold); /* --text on it 8.7:1 */
+  color: var(--text);
+}
+
+/* T7.3: the takeaway customer's name under the table name (kitchen-ui.md
+ * "ชื่อลูกค้าห่อกลับ"): --text on white 16.0:1. */
+.kb-label {
+  margin-top: 2px;
+  font: 700 30px/1.2 var(--font-head);
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kb-label--small {
+  font-size: 24px;
+}

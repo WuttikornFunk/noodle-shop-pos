@@ -1,0 +1,2126 @@
+/* T7.1 waiter screen. Design: docs/design/waiter-ui.md.
+ * The colours are the kitchen's / customer pages' (kitchen-ui.md,
+ * customer-ui.md), copied into this one block; no colour is written
+ * anywhere else in this file. Scoped to .wt (and .wa / .wn, T6.3's bars; .wb,
+ * the bill beside the menu of the wide screen; its left part is
+ * src/staff-ui/staff-rail.css). */
+.wt,
+.wa,
+.wn,
+.wb {
+  --green: #013a19;
+  --cream: #f7f1e3;
+  --card: #ffffff;
+  --line: #e3d8bf;
+  --text: #1a2419;
+  --muted: #4a5547;
+  --orange-text: #9a3f0e;
+  --orange-bg: #fcebdd;
+  --orange-deep: #b4501a; /* white on it 5.1:1 */
+  --red: #8e1b1b; /* white on it 9.0:1; on white 9.0:1 */
+  --red-bg: #fbeaea; /* --red on it 7.9:1 */
+  --gold: #f2b33d;
+  --note-bg: #fff4d6;
+  --live: #e2efe4; /* --green on it 10.6:1 */
+  --chip: #efe6d2; /* --muted on it 6.3:1 */
+  --on-dark: #ffffff;
+  --shadow: rgba(0, 0, 0, 0.25);
+  --scrim: rgba(26, 36, 25, 0.55); /* --text, behind the dialog */
+  --orange: #c9561a; /* shapes only */
+  --lift: 0 10px 30px rgb(74 60 20 / 0.08);
+
+  --font-head: 'Kanit', system-ui, sans-serif;
+  --font-body: 'Sarabun', system-ui, sans-serif;
+}
+
+.wt {
+  color-scheme: light;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
+  background: var(--cream);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-align: left;
+}
+
+/* The screen owns the whole width: undo the staff layout of #root. */
+body:has(.wt) {
+  background: #f7f1e3; /* = --cream; body is outside .wt */
+}
+#root:has(> .wt) {
+  width: auto;
+  border-inline: none;
+  text-align: left;
+}
+
+.wt h1,
+.wt h2 {
+  font-family: var(--font-head);
+  color: inherit;
+  letter-spacing: normal;
+  margin: 0;
+}
+.wt p {
+  margin: 0;
+}
+.wt ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Header ------------------------------------------------------------------ */
+.wt-header {
+  background: var(--card);
+  color: var(--text);
+  padding: 10px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.wt-header--table {
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+}
+.wt-header--table .wt-live {
+  margin-left: auto;
+  flex: none;
+}
+.wt-header-main,
+.wt-header-side {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.wt-header-side {
+  margin-left: auto; /* on a line of its own too, as in the kitchen */
+}
+.wt-mascot {
+  box-sizing: border-box;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  padding: 6px 3px 0;
+  border-radius: 50%;
+  background: var(--orange-bg);
+}
+.wt-title {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.wt-title--table {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.wt-back {
+  flex: none;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding-right: 4px;
+  color: var(--green);
+  font: 600 17px var(--font-head);
+  text-decoration: underline;
+}
+.wt-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.wt-live--on {
+  background: var(--live);
+  color: var(--green);
+}
+.wt-live--off {
+  background: var(--red);
+  color: var(--on-dark);
+  outline: 2px solid var(--on-dark);
+}
+.wt-live-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.wt-user {
+  font-size: 15px;
+}
+.wt-signout {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 18px;
+  border: 2px solid var(--green);
+  background: transparent;
+  color: var(--green);
+  font: 600 15px var(--font-head);
+  cursor: pointer;
+}
+
+/* Loading / cannot connect / not found / no bill --------------------------- */
+.wt-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 32px 16px;
+  text-align: center;
+}
+.wt-big {
+  font: 700 32px/1.3 var(--font-head);
+}
+.wt-big--muted {
+  color: var(--muted);
+  font-size: 26px;
+}
+.wt-hint {
+  max-width: 420px;
+  color: var(--muted);
+}
+.wt-retry {
+  min-height: 52px;
+  padding: 0 24px;
+  border-radius: 14px;
+  border: 2px solid var(--green);
+  background: var(--card);
+  color: var(--green);
+  font: 700 20px var(--font-head);
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* "เชื่อมต่อหลุด" banner -------------------------------------------------- */
+.wt-banner {
+  position: sticky;
+  top: var(--wa-h, 0px);
+  z-index: 3;
+  background: var(--red);
+  color: var(--on-dark);
+  padding: 10px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+.wt-banner-text {
+  font: 700 18px/1.35 var(--font-head);
+}
+.wt-banner-time {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* Main -------------------------------------------------------------------- */
+.wt-main {
+  flex: 1;
+  padding: 12px 16px 96px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+/* The table page reads as one column, also on a wide screen. */
+.wt[data-page='waiter-table'] .wt-main {
+  box-sizing: border-box;
+  width: min(100%, 880px);
+  margin-inline: auto;
+}
+/* Not current: grey and dashed (no opacity on text, contrast stays). */
+.wt-main--stale .wt-card,
+.wt-main--stale .wt-round,
+.wt-main--stale .wt-totalbox {
+  filter: grayscale(1);
+  border-style: dashed;
+  border-color: var(--muted);
+}
+.wt-heading {
+  font-size: 20px;
+  font-weight: 600;
+}
+.wt-empty {
+  padding: 12svh 0;
+  text-align: center;
+  color: var(--muted);
+  font: 700 32px/1.3 var(--font-head);
+}
+
+/* Table cards ------------------------------------------------------------- */
+.wt-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+}
+/* Three rows on every card: name and total, what and how far, the times. */
+.wt-card {
+  position: relative; /* for "ออเดอร์ใหม่" */
+  box-sizing: border-box;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 44px;
+  padding: 14px 16px;
+  background: var(--card);
+  border: 2px solid transparent;
+  border-radius: 24px;
+  box-shadow: var(--lift);
+  color: var(--text);
+  text-decoration: none;
+}
+.wt-card:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 2px;
+}
+.wt-card-head {
+  display: flex;
+  align-items: baseline; /* a name of two lines: the total is by the first */
+  gap: 10px;
+}
+.wt-card-name {
+  min-width: 0;
+  font: 700 25px/1.3 var(--font-head);
+  overflow-wrap: anywhere;
+}
+.wt-card-total {
+  margin-left: auto;
+  font: 700 21px/1.3 var(--font-head);
+  white-space: nowrap;
+}
+.wt-card-mid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+.wt-card-what {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.wt-card-cancelled {
+  color: var(--muted);
+  font-weight: 400;
+}
+.wt-chips {
+  margin-left: auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.wt-chip {
+  border-radius: 999px;
+  padding: 2px 10px;
+  font: 600 15px var(--font-head);
+}
+.wt-chip--pending {
+  background: var(--orange-bg);
+  color: var(--orange-text);
+}
+.wt-chip--cooking {
+  background: var(--green);
+  color: var(--on-dark);
+}
+.wt-chip--done {
+  background: var(--chip);
+  color: var(--muted);
+}
+.wt-card-time {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 15px;
+}
+.wt-card-arrow {
+  font: 700 22px/1 var(--font-head);
+  color: var(--green);
+}
+
+/* Tags -------------------------------------------------------------------- */
+.wt-tag {
+  flex: none;
+  display: inline-block;
+  border-radius: 6px;
+  padding: 0 8px;
+  font: 700 14px/1.6 var(--font-head);
+  text-decoration: none;
+}
+.wt-tag--takeaway {
+  background: var(--orange-deep);
+  color: var(--on-dark);
+}
+.wt-tag--cancelled {
+  background: var(--red);
+  color: var(--on-dark);
+}
+.wt-tag--after {
+  background: var(--orange-bg);
+  color: var(--orange-text);
+}
+
+/* Table page -------------------------------------------------------------- */
+.wt-totalbox {
+  position: sticky;
+  top: var(--wa-h, 0px);
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 10px 14px;
+  background: var(--card);
+  border: 2px solid var(--green);
+  border-radius: 14px;
+}
+.wt-banner + .wt-main .wt-totalbox {
+  top: calc(56px + var(--wa-h, 0px));
+}
+.wt-opened {
+  color: var(--muted);
+  font-size: 15px;
+}
+.wt-total {
+  font: 700 26px var(--font-head);
+}
+/* T7.4: payments of the open bill that were voided (11.1) */
+.wt-voided {
+  background: var(--card);
+  border: 2px solid var(--orange-deep);
+  border-radius: 14px;
+  padding: 10px 14px;
+  min-width: 0;
+}
+.wt-voided-title {
+  margin: 0 0 6px;
+  font: 700 18px var(--font-head);
+}
+.wt-voided-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.wt-voided-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 8px 0;
+  overflow-wrap: anywhere;
+}
+.wt-voided-row + .wt-voided-row {
+  border-top: 1px solid var(--line);
+}
+.wt-voided-amount {
+  margin: 0;
+  font-weight: 700;
+  font-size: 17px;
+}
+.wt-voided-by,
+.wt-voided-reason {
+  margin: 0;
+}
+.wt-voided-by {
+  color: var(--muted);
+}
+.wt-voided-footer {
+  margin: 6px 0 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--orange-bg);
+  color: var(--orange-text);
+  font-weight: 700;
+}
+.wt-round {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 14px;
+  min-width: 0;
+}
+.wt-round-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.wt-round-title {
+  font-size: 17px;
+  font-weight: 600;
+  margin-right: auto;
+}
+.wt-status {
+  margin-left: auto; /* right, also on a line of its own */
+  border-radius: 999px;
+  padding: 2px 10px;
+  font: 700 15px var(--font-head);
+}
+.wt-status--pending {
+  background: var(--orange-bg);
+  color: var(--orange-text);
+}
+.wt-status--cooking {
+  background: var(--green);
+  color: var(--on-dark);
+}
+.wt-status--done {
+  background: var(--chip);
+  color: var(--muted);
+}
+.wt-items {
+  display: flex;
+  flex-direction: column;
+}
+/* Number, name, price and "ยกเลิก" in one line; the rest under the name. */
+.wt-item {
+  --line-h: 26px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.wt-items--cancel .wt-item {
+  --line-h: 44px;
+}
+.wt-item:last-child {
+  border-bottom: none;
+}
+.wt-qty {
+  align-self: start;
+  min-width: 30px;
+  font: 700 18px/var(--line-h) var(--font-head);
+  white-space: nowrap;
+}
+.wt-dish {
+  display: contents;
+}
+.wt-dish > * {
+  grid-column: 2 / -1;
+}
+.wt-dish > .wt-dish-line {
+  grid-area: 1 / 2;
+}
+.wt-dish-line {
+  /* the first line of a long name stays beside the price */
+  padding-block: calc((var(--line-h) - 26px) / 2);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.wt-dish-name {
+  min-width: 0;
+  font: 600 18px/26px var(--font-head);
+  overflow-wrap: anywhere;
+}
+.wt-options {
+  font-size: 16px;
+}
+.wt-note {
+  margin-top: 2px;
+  padding: 2px 8px;
+  background: var(--note-bg);
+  border-left: 4px solid var(--gold);
+  font-weight: 600;
+}
+.wt-item-side {
+  grid-area: 1 / 3;
+  height: var(--line-h);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+/* no button: its place stays, so the prices are in line */
+.wt-items--cancel .wt-item--cancelled .wt-item-side {
+  padding-right: 74px;
+}
+.wt-line-total {
+  font: 600 18px/26px var(--font-head);
+  white-space: nowrap;
+}
+.wt-item--cancelled .wt-dish-name,
+.wt-item--cancelled .wt-qty,
+.wt-item--cancelled .wt-line-total,
+.wt-item--cancelled .wt-options {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.wt-cancel-info {
+  margin-top: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  font-size: 16px;
+}
+.wt-cancel-by {
+  color: var(--muted);
+}
+.wt-round-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+/* Buttons ----------------------------------------------------------------- */
+.wt-btn {
+  min-height: 52px;
+  padding: 0 18px;
+  border-radius: 12px;
+  border: 2px solid var(--muted);
+  background: var(--card);
+  color: var(--text);
+  font: 700 18px var(--font-head);
+  cursor: pointer;
+}
+.wt-btn--small {
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 16px;
+}
+.wt-btn--primary {
+  border-color: var(--green);
+  background: var(--green);
+  color: var(--on-dark);
+}
+.wt-btn--danger {
+  border-color: var(--red);
+  background: var(--red);
+  color: var(--on-dark);
+}
+.wt-btn--danger-outline {
+  border-color: var(--red);
+  background: var(--card);
+  color: var(--red);
+}
+/* One dish: lighter than "ยกเลิกทั้งรอบ" and than taking money. */
+.wt-btn--danger-soft {
+  width: 64px;
+  padding: 0;
+  border-color: transparent;
+  background: var(--red-bg);
+  color: var(--red);
+  font-weight: 600;
+}
+.wt-btn:disabled {
+  cursor: not-allowed;
+  border-style: dashed;
+  border-color: var(--muted);
+  background: var(--card);
+  color: var(--muted);
+}
+
+/* The cancel dialog (a sheet at the bottom) ------------------------------- */
+.wt-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: var(--scrim);
+}
+.wt-sheet {
+  width: min(100%, 560px);
+  max-height: 92svh;
+  overflow-y: auto;
+  background: var(--card);
+  border-radius: 18px 18px 0 0;
+  padding: 16px 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 -4px 16px var(--shadow);
+}
+.wt-sheet-title {
+  font-size: 22px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.wt-sheet-list {
+  color: var(--muted);
+}
+.wt-sheet-label {
+  font: 600 17px var(--font-head);
+}
+.wt-warn {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--orange-bg);
+  color: var(--orange-text);
+  font-weight: 700;
+}
+.wt-reasons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.wt-reason {
+  min-height: 48px;
+  padding: 4px 8px;
+  border-radius: 12px;
+  border: 2px solid var(--muted);
+  background: var(--card);
+  color: var(--text);
+  font: 600 17px var(--font-head);
+  cursor: pointer;
+}
+.wt-reason--on {
+  border-color: var(--green);
+  background: var(--green);
+  color: var(--on-dark);
+}
+.wt-reason:disabled {
+  cursor: not-allowed;
+}
+.wt-note-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.wt-note-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 2px solid var(--muted);
+  background: var(--card);
+  color: var(--text);
+  font: 17px var(--font-body);
+}
+.wt-note-count {
+  color: var(--muted);
+  font-size: 14px;
+}
+.wt-sheet-error {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--red);
+  color: var(--on-dark);
+  font-weight: 700;
+}
+.wt-unsure {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--orange-bg);
+  color: var(--orange-text);
+}
+.wt-unsure-title {
+  font: 700 19px var(--font-head);
+}
+.wt-sheet-actions {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 10px;
+}
+.wt-sheet-hint {
+  text-align: right;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+/* Bottom bar -------------------------------------------------------------- */
+.wt-toasts {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  justify-content: center;
+  padding: 0 12px 12px;
+  pointer-events: none;
+}
+.wt-toast {
+  pointer-events: auto;
+  width: min(100%, 560px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--text);
+  color: var(--on-dark);
+  box-shadow: 0 4px 12px var(--shadow);
+  font-weight: 700;
+}
+.wt-toast--warn {
+  background: var(--red);
+}
+.wt-toast-close {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 2px solid var(--on-dark);
+  background: transparent;
+  color: var(--on-dark);
+  font: 600 15px var(--font-body);
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wt * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* T7.2 ---------------------------------------------------------------------
+ * "โต๊ะว่าง" on /waiter, the order entries on the table page, the bars after
+ * a send (design 9.2, 9.5). Colours: the .wt variables above. */
+.wt-subheading {
+  font-size: 20px;
+  font-weight: 600;
+  margin-top: 12px;
+}
+.wt-free-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 268px), 1fr));
+  gap: 12px 16px;
+}
+.wt .wt-free-grid {
+  margin-top: 10px;
+}
+.wt-free-btn {
+  box-sizing: border-box;
+  min-height: 62px;
+  height: 100%;
+  padding: 8px 18px;
+  border-radius: 20px;
+  border: 1.5px solid transparent;
+  box-shadow: var(--lift);
+  background: var(--card);
+  color: var(--text);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.wt-free-name {
+  min-width: 0;
+  font: 700 20px/1.3 var(--font-head);
+  overflow-wrap: anywhere;
+}
+.wt-free-go {
+  flex: none;
+  font: 600 16px var(--font-head);
+  color: var(--green);
+}
+
+/* "สั่งอาหาร" (no open bill) and the "สั่งเพิ่ม" bar fixed at the bottom. */
+.wt-order-go,
+.wt-orderbar-go {
+  box-sizing: border-box;
+  min-height: 52px;
+  padding: 0 24px;
+  border-radius: 14px;
+  background: var(--green);
+  color: var(--on-dark);
+  font: 700 20px var(--font-head);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+.wt-orderbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: var(--cream);
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: center;
+}
+.wt-orderbar-go {
+  width: min(100%, 560px);
+}
+/* Toasts sit above the "สั่งเพิ่ม" bar. */
+.wt:has(.wt-orderbar) .wt-toasts {
+  bottom: 72px;
+}
+
+/* After a send: the orange alerts (Q7ก strong; price note), until "ปิด". */
+.wt-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--orange-bg);
+  color: var(--orange-text);
+  border: 2px solid var(--orange-text);
+  font-weight: 700;
+}
+.wt-alert--strong {
+  background: var(--orange-deep);
+  border-color: var(--orange-deep);
+  color: var(--on-dark);
+  font: 700 18px/1.35 var(--font-head);
+}
+.wt-alert-close {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 2px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font: 600 15px var(--font-body);
+  cursor: pointer;
+}
+
+/* The order pages (.cm, the customer's): the waiter's white header and
+ * send messages. Colours: the .cm variables (customer.css). */
+.cm .wo-header {
+  background: var(--card);
+  color: var(--text);
+}
+.cm .wo-header-inner {
+  justify-content: flex-start;
+  min-height: 64px;
+}
+.cm .wo-back {
+  flex: none;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--green);
+  font: 600 17px var(--font-head);
+  text-decoration: underline;
+}
+.cm .wo-title {
+  margin: 0;
+  min-width: 0;
+  font: 700 21px/1.25 var(--font-head);
+  overflow-wrap: anywhere;
+}
+.cm .wo-send-msg p {
+  margin: 0;
+}
+.cm .wo-send-msg--unsure {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--orange-bg);
+  color: var(--orange-text);
+  border: 2px solid var(--orange-text);
+  font-weight: 600;
+}
+.cm .wo-send-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+/* T7.3 ---------------------------------------------------------------------
+ * Takeaway customers by name (design 10.1, 10.2, 10.6). Colours: the .wt
+ * variables above (contrast as listed in section 8). */
+.wt-takeaway {
+  margin-top: 4px;
+  padding: 14px 14px 14px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  border-radius: 26px;
+  background: var(--orange-bg);
+}
+/* Not .wt-subheading (the T7.2 e2e reads that one heading). */
+.wt-takeaway-heading {
+  font-size: 20px;
+  font-weight: 600;
+}
+.wt-takeaway-open {
+  min-height: 56px;
+  margin-left: auto; /* right, also on a line of its own */
+  padding: 0 16px;
+  border: none;
+  border-radius: 20px;
+  background: var(--green);
+  color: var(--on-dark);
+  font: 600 18px var(--font-head);
+  cursor: pointer;
+}
+.wt-takeaway-open:disabled {
+  background: var(--chip);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+.wt-takeaway-full {
+  flex-basis: 100%;
+  color: var(--muted);
+  font-weight: 600;
+}
+.wt-card-label {
+  font-weight: 700;
+}
+.wt-card-dishes {
+  white-space: nowrap;
+}
+.wt-label-input {
+  min-height: 52px;
+  font-size: 20px;
+}
+.wt-label-hint {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 15px;
+}
+.wt-label-count {
+  flex: none;
+}
+.wt-label-count--over {
+  color: var(--red);
+  font-weight: 700;
+}
+.wt-label-draft {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--orange-bg);
+  color: var(--orange-text);
+  font-weight: 700;
+}
+.wt-sheet-actions .wt-btn {
+  min-height: 52px;
+}
+.cm .wo-edit-label {
+  flex: none;
+  margin-left: auto;
+  min-height: 44px;
+  padding: 0 4px;
+  border: none;
+  background: none;
+  color: var(--green);
+  font: 600 17px var(--font-head);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.cm .wo-send-edit {
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+/* T7.5: cash payment (design 12.1-12.5) ------------------------------------ */
+/* The bottom bar of an open bill: "สั่งเพิ่ม" (secondary) + "เก็บเงิน {n} บาท". */
+.wt-orderbar--pay {
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.wt-orderbar-row {
+  width: min(100%, 560px);
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: 10px;
+}
+.wt-orderbar--pay .wt-orderbar-go {
+  width: auto;
+  padding: 0 8px;
+}
+.wt-orderbar-go--secondary {
+  border: 2px solid var(--green);
+  background: var(--card);
+  color: var(--green);
+}
+.wt-paybar-go {
+  min-height: 52px;
+  padding: 0 12px;
+  border-radius: 14px;
+  border: 2px solid var(--green);
+  background: var(--green);
+  color: var(--on-dark);
+  font: 700 20px/1.2 var(--font-head);
+  cursor: pointer;
+}
+.wt-paybar-go:disabled {
+  cursor: not-allowed;
+  border-style: dashed;
+  border-color: var(--muted);
+  background: var(--card);
+  color: var(--muted);
+}
+.wt-pay-dropped {
+  width: min(100%, 560px);
+  color: var(--red);
+  font: 700 16px var(--font-head);
+  text-align: center;
+}
+.wt:has(.wt-orderbar--pay .wt-pay-dropped) .wt-toasts {
+  bottom: 100px;
+}
+
+/* The cash sheet */
+.wt-cash-due {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font: 600 18px var(--font-head);
+}
+.wt-cash-due-value {
+  font: 700 26px var(--font-head);
+  color: var(--green);
+}
+.wt-cash-notice {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--orange-bg);
+  color: var(--orange-text);
+  border: 2px solid var(--orange-text);
+  font-weight: 700;
+}
+.wt-cash-notice--ok {
+  border-color: var(--green);
+  background: var(--card);
+  color: var(--green);
+}
+.wt-cash-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.wt-cash-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 56px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 2px solid var(--muted);
+  background: var(--card);
+  color: var(--text);
+  font: 700 28px var(--font-head);
+  text-align: right;
+}
+.wt-cash-input:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 1px;
+  border-color: var(--green);
+}
+.wt-cash-unit {
+  font: 600 18px var(--font-head);
+}
+.wt-quick {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.wt-quick-btn {
+  min-height: 48px;
+  border-radius: 12px;
+  border: 2px solid var(--green);
+  background: var(--card);
+  color: var(--green);
+  font: 700 18px var(--font-head);
+  cursor: pointer;
+}
+.wt-quick-btn:disabled {
+  cursor: not-allowed;
+  border-style: dashed;
+  border-color: var(--muted);
+  color: var(--muted);
+}
+.wt-change {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-height: 96px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 2px solid var(--green);
+  background: var(--card);
+}
+.wt-change-label {
+  font: 600 17px var(--font-head);
+  color: var(--muted);
+}
+.wt-change-value {
+  font: 700 48px/1.1 var(--font-head);
+  color: var(--green);
+}
+.wt-change-wait {
+  font: 600 22px/1.6 var(--font-head);
+  color: var(--muted);
+}
+.wt-change--short {
+  justify-content: center;
+  border-color: var(--red);
+  background: var(--red);
+  color: var(--on-dark);
+}
+.wt-change-short {
+  font: 700 22px/1.35 var(--font-head);
+}
+.wt-sheet-actions--one {
+  grid-template-columns: 1fr;
+}
+
+/* The bill page */
+.wt[data-page='waiter-bill'] .wt-main {
+  box-sizing: border-box;
+  width: min(100%, 880px);
+  margin-inline: auto;
+  padding-bottom: 32px;
+}
+.wt-paid-bar {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--green);
+  color: var(--on-dark);
+  font: 700 20px/1.35 var(--font-head);
+}
+.wt-billhead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.wt-billhead .wt-tag {
+  font-size: 18px;
+  padding: 2px 12px;
+}
+.wt-tag--bill-paid {
+  background: var(--green);
+  color: var(--on-dark);
+}
+.wt-tag--bill-cancelled {
+  background: var(--red);
+  color: var(--on-dark);
+}
+.wt-tag--bill-open {
+  background: var(--orange-bg);
+  color: var(--orange-text);
+}
+.wt-bill-closed {
+  font: 600 18px var(--font-head);
+}
+.wt-bill-amount {
+  font: 700 19px var(--font-head);
+}
+.wt-bill-by {
+  color: var(--muted);
+}
+.wt-bill-back {
+  align-self: flex-start;
+}
+/* "ยืนยันรับเงิน 100000 บาท" stays on one line at 360px */
+.wt-cash .wt-sheet-actions {
+  grid-template-columns: 1fr 2.2fr;
+}
+/* T7.5 fix: another staff member received the money: no big change, this box. */
+.wt-paid-other {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 3px solid var(--orange-deep);
+  background: var(--orange-bg);
+  color: var(--orange-text);
+  font: 700 20px/1.4 var(--font-head);
+}
+
+/* T7.6 (waiter-ui.md 13.5): the PromptPay QR. Black on its own white, 240 px at
+   most, square on a narrow screen. */
+.wt-qr {
+  display: block;
+  width: min(240px, 100%);
+  height: auto;
+  aspect-ratio: 1;
+  background: #fff;
+}
+
+/* T7.6 (waiter-ui.md 13.4): the method step: two 64px buttons */
+.wt-method-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.wt-method-btn {
+  min-height: 64px;
+  padding: 4px 10px;
+  border-radius: 14px;
+  border: 2px solid var(--green);
+  background: var(--card);
+  color: var(--green);
+  font: 700 20px/1.25 var(--font-head);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.wt-method-btn:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 2px;
+}
+
+/* T7.6 (13.5-13.6): the transfer sheet. The amount is the database's. */
+.wt-transfer-due {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font: 600 18px var(--font-head);
+}
+.wt-transfer-amount {
+  font: 700 48px/1.1 var(--font-head);
+  color: var(--green);
+}
+.wt-qr-frame {
+  display: flex;
+  justify-content: center;
+}
+.wt-transfer-hint {
+  text-align: center;
+  font: 600 17px var(--font-head);
+}
+.wt-transfer-warn {
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 2px solid var(--gold);
+  background: var(--note-bg);
+  color: var(--text);
+  font-weight: 700;
+}
+.wt-transfer-loading {
+  min-height: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 600 20px var(--font-head);
+  color: var(--muted);
+}
+.wt-transfer-failed {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--orange-bg);
+  color: var(--orange-text);
+  font: 700 18px/1.4 var(--font-head);
+}
+.wt-transfer-notice {
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 2px solid var(--green);
+  background: var(--card);
+  color: var(--green);
+  font-weight: 700;
+}
+/* Step two: the confirm button sits at the top of this box, never where
+   "ได้รับเงินแล้ว" was; "ยังไม่ได้รับ" takes that place. */
+.wt-transfer-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 2px solid var(--green);
+  background: var(--card);
+}
+.wt-transfer-confirm-title {
+  font: 700 20px var(--font-head);
+}
+.wt-transfer-confirm-go {
+  width: 100%;
+  min-height: 64px;
+  font-size: 20px;
+}
+.wt-transfer-confirm-note {
+  font-weight: 600;
+}
+.wt-sheet-actions--end {
+  grid-template-columns: 1fr;
+  margin-top: 56px;
+}
+/* bill_total_changed: no QR, the two amounts as the database gave them */
+.wt-transfer-changed {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 3px solid var(--orange-deep);
+  background: var(--orange-bg);
+  color: var(--orange-text);
+}
+.wt-transfer-changed-title {
+  font: 700 20px/1.35 var(--font-head);
+}
+.wt-transfer-shown,
+.wt-transfer-now {
+  font: 700 19px/1.4 var(--font-head);
+}
+.wt-transfer .wt-sheet-actions {
+  grid-template-columns: 1fr 1.6fr;
+}
+.wt-transfer .wt-sheet-actions--one,
+.wt-transfer .wt-sheet-actions--end {
+  grid-template-columns: 1fr;
+}
+
+/* T8.1 (waiter-ui.md 14): the receipt button on the paid bill page and its
+   sheet (it reuses the transfer sheet's QR frame, hint, notice and actions). */
+.wt-receipt-slot {
+  margin-top: 12px;
+}
+.wt-receipt-btn {
+  width: 100%;
+}
+.wt-receipt .wt-sheet-actions {
+  grid-template-columns: 1fr 1.6fr;
+}
+.wt-receipt .wt-sheet-actions--one {
+  grid-template-columns: 1fr;
+}
+
+/* T6.3 ----------------------------------------------------------------------
+ * The new-order bar above every waiter page, and the highlighted card.
+ * --wa-h is the bar's height (set on <html> by WaiterAlerts, only while it
+ * shows): the other sticky bars sit below it. */
+.wa {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  text-align: left;
+}
+.wa-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 8px 16px;
+  background: var(--gold);
+  color: var(--text);
+  border-bottom: 2px solid var(--green);
+}
+.wa-text {
+  flex: 1 1 180px;
+  margin: 0;
+  font: 700 18px/1.35 var(--font-head);
+  overflow-wrap: anywhere;
+}
+.wa-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+.wa-btn {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 2px solid var(--green);
+  background: var(--card);
+  color: var(--green);
+  font: 700 16px var(--font-body);
+  cursor: pointer;
+}
+.wa-btn--primary {
+  background: var(--green);
+  color: var(--on-dark);
+}
+.wa ~ .wt {
+  min-height: calc(100svh - var(--wa-h, 0px));
+}
+.wt-card.wt-card--new {
+  padding: 12px 14px; /* the thicker line takes no room */
+  border: 4px solid var(--orange-deep);
+}
+/* On the edge; the 16px between the cards is more than what is over it. */
+.wt-tag--new {
+  position: absolute;
+  top: -13px;
+  left: 14px;
+  background: var(--gold);
+  color: var(--text);
+}
+
+/* The sound bar (part 3b), in the page's flow above the new-order bar. */
+.wn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 4px 16px;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-align: left;
+}
+.wn p {
+  margin: 0;
+}
+.wn-text {
+  flex: 1 1 140px;
+}
+.wn-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+.wn-btn {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 2px solid var(--green);
+  background: var(--card);
+  color: var(--green);
+  font: 700 15px var(--font-body);
+  cursor: pointer;
+}
+.wn-btn--primary {
+  background: var(--green);
+  color: var(--on-dark);
+}
+.wn-btn--wide {
+  flex: 1 1 100%;
+  border-color: var(--orange-deep);
+  background: var(--note-bg);
+  color: var(--text);
+}
+.wn--muted {
+  background: var(--orange-deep);
+  color: var(--on-dark);
+}
+.wn--muted .wn-btn {
+  border-color: var(--on-dark);
+}
+.wn-warn {
+  flex: 1 1 100%;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--orange-bg);
+  color: var(--orange-text);
+}
+/* #root is a column at least a screen high: the page fills what is left. */
+.wn ~ .wt,
+.wn ~ .cm {
+  min-height: 0;
+  flex: 1 0 auto;
+}
+
+/* The narrow screen (section 17) ---------------------------------------------
+ * Below 1080px the waiter's pages have the soft white cards of the kitchen
+ * and of the wide screen. data-page keeps this off the manager's pages, which
+ * share .wt, and off the customer's, which share .cm. */
+[data-page^='waiter']:not([data-wide]) :is(.wt-round, .wt-totalbox, .wt-voided) {
+  border: 2px solid transparent;
+  border-radius: 24px;
+  box-shadow: var(--lift);
+}
+[data-page^='waiter']:not([data-wide]) :is(.wt-round, .wt-voided) {
+  padding: 14px 16px;
+}
+[data-page^='waiter']:not([data-wide]) .wt-voided {
+  border-color: var(--orange-deep);
+}
+[data-page^='waiter']:not([data-wide]) .wt-main--stale :is(.wt-card--new, .wt-round, .wt-totalbox) {
+  border-style: dashed;
+  border-color: var(--muted);
+}
+/* Long names go on; money stays in one piece. */
+[data-page^='waiter']:not([data-wide]) .wo-seat .cm-seat-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+[data-page^='waiter']:not([data-wide]) .wt-total {
+  white-space: nowrap;
+}
+[data-page^='waiter']:not([data-wide]) .wo-back {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 50%;
+  overflow-wrap: anywhere;
+}
+[data-page^='waiter']:not([data-wide]) .wo-seat {
+  flex: 0 1 auto;
+  max-width: 60%;
+}
+
+[data-page^='waiter']:not([data-wide]) .wt-header {
+  padding: 12px 16px;
+}
+/* the kitchen's badge */
+[data-page^='waiter']:not([data-wide]) .wt-live {
+  gap: 7px;
+  padding: 3px 12px;
+  font-size: 16px;
+}
+/* The cart's head is the customer's own, and theirs stays green. */
+[data-page^='waiter']:not([data-wide]) .cm-header {
+  background: var(--card);
+  color: var(--text);
+}
+[data-page^='waiter']:not([data-wide]) .cc-back {
+  background: var(--orange-bg);
+  color: var(--green);
+}
+
+[data-page^='waiter']:not([data-wide]) .wt-orderbar {
+  border-top: none;
+  background: var(--card);
+  box-shadow: 0 -8px 24px rgb(74 60 20 / 0.12);
+}
+[data-page^='waiter']:not([data-wide])
+  :is(.wt-btn, .wt-retry, .wt-order-go, .wt-orderbar-go, .wt-paybar-go, .wt-method-btn, .wt-quick-btn, .wt-reason) {
+  border-radius: 18px;
+}
+[data-page^='waiter']:not([data-wide])
+  :is(.wt-toast, .wt-alert, .wt-change, .wt-paid-bar, .wt-paid-other, .wt-cash-input, .wt-transfer-confirm, .wt-transfer-changed) {
+  border-radius: 20px;
+}
+[data-page^='waiter']:not([data-wide]) :is(.wt-warn, .wt-note-input, .wt-sheet-error, .wt-unsure, .wt-cash-notice, .wt-label-draft) {
+  border-radius: 14px;
+}
+[data-page^='waiter']:not([data-wide]) .wt-sheet {
+  padding: 24px 20px 20px;
+  border-radius: 30px 30px 0 0;
+  box-shadow: 0 -8px 24px rgb(74 60 20 / 0.12);
+}
+[data-page^='waiter']:not([data-wide]) :is(.wt-main, .wt-header, .wt-orderbar, .wt-center) :is(a, button):focus-visible {
+  outline: 3px solid var(--orange-deep);
+  outline-offset: 2px;
+}
+
+/* The bars above the page: nothing in them moves or changes, only the shape. */
+.wn:not(:has(~ [data-wide])) {
+  padding: 8px 16px;
+}
+:is(.wn, .wa):not(:has(~ [data-wide])) :is(.wn-btn, .wa-btn) {
+  border-radius: 18px;
+}
+
+/* The wide screen (section 16) ----------------------------------------------
+ * data-wide is set by useWide() (from 1080px). Narrow, the boxes that hold the
+ * parts are not there for the layout: the page is what it was before them. */
+.wt-tables,
+.wt-panel,
+.wt-rest,
+.wo-middle,
+.wb {
+  display: contents;
+}
+.wt-panel[hidden] {
+  display: none;
+}
+
+/* One screen high; each part scrolls by itself. The new-order bar is above
+ * all of them, so nothing inside has to stay clear of it (--wa-h). The parts
+ * are one white frame with round corners on light green. */
+#root:has(> [data-wide]) {
+  position: relative;
+  isolation: isolate;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at calc(100% - 30px) 20px, #f2b33d 150px, transparent 150.5px), /* = --gold */
+    radial-gradient(circle at 0 calc(100% - 10px), transparent 66px, #c9561a 66.5px 110px, transparent 110.5px), /* = --orange */
+    #dfe9dc;
+}
+#root > [data-wide] {
+  --wa-h: 0px;
+  --rail: 112px;
+  --edge: 18px;
+  --side: clamp(340px, 28vw, 420px);
+  --page: #fbf8f0;
+  flex: 1 1 0;
+  min-height: 0;
+  margin: var(--edge);
+  border-radius: 34px;
+  overflow: hidden;
+  background: var(--page);
+  box-shadow: 0 24px 60px rgb(1 58 25 / 0.16);
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr) var(--side);
+  grid-template-rows: minmax(0, 1fr);
+}
+[data-wide] :is(.wt-tables, .wt-panel, .wt-rest, .wo-middle) {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden auto;
+}
+[data-wide] :is(.wt-tables, .wt-panel, .wt-rest, .wo-middle, .cc-page) {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+[data-wide] .wt-panel[hidden] {
+  display: none;
+}
+[data-wide] .wt-rest {
+  grid-column: 2 / -1;
+}
+
+/* The heads of the parts: dark on the frame's own ground, no green bar. */
+[data-wide] :is(.wt-tables, .wt-rest) > .wt-header,
+[data-wide] .wt-panel > .wt-header,
+.cm[data-wide] .wo-header {
+  flex: none;
+  padding: 22px 28px 8px;
+  background: none;
+}
+[data-wide] .wt-title {
+  font-size: 30px;
+}
+[data-wide] .wt-title--table {
+  font-size: 24px;
+}
+
+/* Middle: the tables */
+[data-wide] :is(.wt-tables, .wt-panel) .wt-main {
+  width: auto;
+  margin: 0;
+  padding: 16px;
+}
+[data-wide] .wt-tables .wt-main {
+  padding: 12px 28px 28px;
+  gap: 18px;
+}
+.wt-hello {
+  position: relative;
+  container-type: inline-size;
+  box-sizing: border-box;
+  min-height: 92px;
+  margin-top: 20px;
+  padding: 10px 24px 10px 146px;
+  display: flex;
+  align-items: center;
+  border-radius: 28px;
+  background: var(--orange-bg);
+}
+.wt-hello p {
+  position: relative;
+  max-width: 62%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 17px;
+}
+.wt-hello strong {
+  font: 700 23px/1.25 var(--font-head);
+  overflow-wrap: anywhere;
+}
+.wt-hello-shapes {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle at calc(100% - 180px) -2px, var(--green) 54px, transparent 54.5px),
+    radial-gradient(circle at calc(100% - 32px) 76px, transparent 35px, var(--orange) 35.5px 64px, transparent 64.5px),
+    radial-gradient(circle at calc(100% - 150px) calc(100% + 14px), var(--gold) 50px, transparent 50.5px);
+}
+/* No room for the green one beside the name. */
+@container (max-width: 760px) {
+  .wt-hello-shapes {
+    background:
+      radial-gradient(circle at calc(100% - 10px) 76px, transparent 35px, var(--orange) 35.5px 64px, transparent 64.5px),
+      radial-gradient(circle at calc(100% - 100px) calc(100% + 24px), var(--gold) 50px, transparent 50.5px);
+  }
+}
+.wt-hello-mascot {
+  position: absolute;
+  left: 18px;
+  bottom: 0;
+  width: 112px;
+  height: 112px;
+}
+[data-wide] .wt-cards {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 268px), 1fr));
+}
+[data-wide] .wt-card {
+  border-color: transparent;
+  border-radius: 28px;
+}
+[data-wide] .wt-card.wt-card--new {
+  border-color: var(--orange-deep);
+}
+[data-wide] .wt-card[aria-current] {
+  outline: 4px solid var(--green);
+  outline-offset: -1px;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  [data-wide] :is(.wt-card, .wt-free-btn) {
+    transition: transform 0.2s;
+  }
+  [data-wide] :is(.wt-card, .wt-free-btn):hover {
+    transform: translateY(-3px);
+  }
+}
+
+/* Right: the bill (also "ส่งแล้ว" beside the menu) */
+[data-wide] .wt-panel {
+  background: var(--card);
+}
+[data-wide] .wt-panel .wt-main {
+  flex: 1 0 auto;
+  padding: 0 20px 20px;
+}
+[data-wide] .wt-panel .wt-round {
+  border-width: 0;
+  border-radius: 22px;
+  background: var(--page);
+  scroll-margin-top: 250px; /* under the bill card, which stays */
+}
+[data-wide] .wt-panel .wt-main--stale .wt-round {
+  border-width: 2px;
+}
+/* The green card stays on top while the rounds scroll under it. */
+.wt-billtop {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin: 0 -20px;
+  padding: 22px 26px 14px;
+  background: var(--card);
+}
+.wt-billcard {
+  position: relative;
+  padding: 16px 18px 18px;
+  border-radius: 28px;
+  background: var(--green);
+  color: var(--on-dark);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.wt-billcard::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--orange);
+  transform: rotate(3deg);
+}
+.wt-billcard :is(.wt-header, .wt-part-head) {
+  padding: 0;
+  background: none;
+  color: inherit;
+}
+.wt-billcard .wt-totalbox {
+  position: static;
+  padding: 0;
+  border: none;
+  background: none;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+}
+.wt-billcard .wt-opened {
+  color: inherit;
+}
+.wt-billcard .wt-total {
+  font-size: 34px;
+  line-height: 1.2;
+}
+.wt-billcard .wt-orderbar {
+  position: static;
+  padding: 6px 0 0;
+  border: none;
+  background: none;
+}
+.wt-billcard :is(.wt-orderbar-go, .wt-paybar-go) {
+  font-size: 18px;
+  border-radius: 18px;
+}
+.wt-billcard .wt-orderbar-go--secondary {
+  border-color: var(--on-dark);
+  background: none;
+  color: var(--on-dark);
+}
+.wt-billcard .wt-paybar-go:not(:disabled) {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: var(--text);
+}
+.wt-billcard :is(.wt-orderbar-go, .wt-paybar-go):focus-visible {
+  outline: 3px solid var(--on-dark);
+  outline-offset: 2px;
+}
+.wt-billcard .wt-pay-dropped {
+  box-sizing: border-box;
+  padding: 4px 8px;
+  border-radius: 10px;
+  background: var(--card);
+}
+.wt-part-head {
+  flex: none;
+  padding: 20px 26px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.wt-part-title {
+  font: 700 22px/1.3 var(--font-head);
+}
+.wt-nothing-sent {
+  padding: 6px 26px 12px;
+  color: var(--muted);
+}
+
+/* Beside the menu the bill is inside .cm: what .wt sets for its pages. */
+.wb {
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.5;
+}
+.wb :is(h1, h2) {
+  font-family: var(--font-head);
+  letter-spacing: normal;
+  margin: 0;
+}
+.wb p {
+  margin: 0;
+}
+.wb ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.wb .wt-orderbar-row {
+  grid-template-columns: 1fr;
+}
+
+/* The order pages: the menu in the middle, the bill over the cart. */
+#root > .cm[data-page='waiter-order'][data-wide] {
+  grid-template-rows: fit-content(50%) minmax(0, 1fr);
+}
+/* With a bill, its rounds get what the cart leaves (an empty cart: almost all). */
+#root > .cm[data-page='waiter-order'][data-wide]:has(.wt-billcard) {
+  grid-template-rows: minmax(0, 1fr) fit-content(52%);
+}
+.cm[data-wide] :is(.wv, .wo-middle) {
+  grid-row: 1 / -1;
+}
+.cm[data-wide] .wo-middle {
+  grid-column: 2;
+}
+.cm[data-wide] :is(.wo-cart, .wt-panel) {
+  grid-column: 3;
+}
+.cm[data-wide] .wt-panel {
+  grid-row: 1;
+}
+.cm[data-wide] .wo-cart {
+  grid-row: 2;
+}
+.cm[data-wide] {
+  --tab-w: 112px;
+  --tab-gap: 14px;
+}
+.cm[data-wide] .wo-header-inner {
+  min-height: 44px;
+  padding: 0;
+}
+.cm[data-wide] .cm-find {
+  margin-top: 0;
+  padding: 0 28px;
+}
+.cm[data-wide] .cm-search {
+  box-shadow: var(--lift);
+}
+.cm[data-wide] .cm-tabs-scroll {
+  padding-inline: 28px;
+}
+.cm[data-wide] .cm-slider {
+  left: 28px;
+  border-radius: 26px;
+}
+.cm[data-wide] .cm-tab,
+.cm[data-wide] .cm-tab::before {
+  border-radius: 26px;
+}
+.cm[data-wide] .cm-tab {
+  font-size: 16px;
+}
+/* the round arrow under the name */
+@media (min-height: 700px) {
+  .cm[data-wide] .cm-tab {
+    min-height: 136px;
+  }
+  .cm[data-wide] .cm-tab::after {
+    content: '';
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--orange);
+    clip-path: path(evenodd, 'M0 0h26v26h-26zM10.6 7.2l1.7-1.7 7.5 7.5-7.5 7.5-1.7-1.7 5.8-5.8z');
+  }
+  .cm[data-wide] .cm-tab[aria-current='true']::after {
+    background: var(--card);
+  }
+}
+.cm[data-wide] :is(.cm-section, .cm-found) {
+  padding-inline: 28px;
+}
+.cm[data-wide] .cm-found-count {
+  padding-inline: 30px;
+}
+.cm[data-wide] .wo-middle :is(.cm-page, .cm-header-inner) {
+  max-width: none;
+}
+.cm[data-wide] .wo-middle :is(.cd, .cm-bottombar-inner) {
+  width: 100%;
+  max-width: 720px;
+}
+.cm[data-wide] .wo-middle .cm-bottombar {
+  position: sticky;
+}
+.cm[data-wide] .cd-photo {
+  aspect-ratio: auto;
+  height: 300px;
+}
+.cm[data-wide] .cd-photo::before {
+  inset-inline: 32%;
+}
+.cm[data-wide] .cd-sheet {
+  background: var(--page);
+}
+/* Little room here: the card scrolls away with its rounds. */
+.cm[data-wide] .wt-billtop {
+  position: static;
+  padding-top: 18px;
+}
+.cm[data-wide] .wt-billcard {
+  gap: 4px;
+  padding-block: 12px 14px;
+}
+.cm[data-wide] .wt-billcard .wt-totalbox {
+  flex-flow: row-reverse wrap;
+  align-items: baseline;
+}
+.cm[data-wide] .wt-billcard .wt-total {
+  font-size: 28px;
+}
+.cm[data-wide] .wt-panel .wt-round {
+  scroll-margin-top: 0;
+}
+.cm[data-wide] .cm-bottom-space {
+  height: 0;
+}
+.cm[data-wide] .cm-grid {
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  gap: 18px;
+}
+.cm[data-wide] .cm-toast-area {
+  left: calc(var(--edge) + var(--rail));
+  right: calc(var(--edge) + var(--side));
+  bottom: 34px;
+}
+.cm[data-wide]:has(.wo-middle .cm-bottombar) .cm-toast-area {
+  bottom: 130px;
+}
+.wo-cart {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+}
+.wo-cart:not(:last-child) {
+  border-top: 1px solid var(--line);
+}
+.wo-cart-title {
+  flex: none;
+  padding: 14px 26px 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+.wo-cart-empty {
+  margin: 0;
+  padding: 8px 26px 16px;
+  color: var(--muted);
+}
+.wo-cart .cc-page {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-width: none;
+  overflow-y: auto;
+  padding: 10px 20px;
+  flex-grow: 1;
+}
+.wo-cart .cc-lines {
+  gap: 10px;
+}
+.wo-cart .cc-line {
+  padding: 10px 14px 6px;
+  border-color: transparent;
+  border-radius: 20px;
+  background: var(--page);
+}
+.wo-cart .cc-line[data-refused='true'] {
+  border-color: var(--red);
+  background: var(--red-bg);
+}
+.wo-cart .cm-bottombar {
+  position: static;
+  flex: none;
+}
+.wo-cart .cm-bottombar-inner {
+  max-width: none;
+  padding: 10px 26px 18px;
+}
+/* Here the send bar is under the lines, not over them: no room to keep. */
+.wo-cart .cm-bottom-space {
+  display: none;
+}
+/* A new takeaway has no bill yet: the cart has the whole right part. */
+.cm[data-wide]:not(:has(.wb)) .wo-cart {
+  grid-row: 1 / -1;
+}

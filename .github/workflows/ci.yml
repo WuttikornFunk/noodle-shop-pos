@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  db-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: supabase/setup-cli@v3
+        with:
+          # Keep in sync with "supabase" in package.json devDependencies.
+          version: 3.1.0
+      - run: supabase db start
+      - run: supabase test db
+
+  # Separate from db-tests: it needs the whole local stack (Auth, PostgREST,
+  # Realtime), which is slower and has more ways to fail than the database alone,
+  # so it gets its own result. Only the throw-away local stack of this runner is
+  # used: no repository secret, no cloud key.
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # `supabase start` prints the local keys, so its output goes to a file that
+      # is shown only on failure, without the lines that hold keys or URLs with
+      # passwords. A new stack has the migrations and the seed applied already.
+      - name: Start local Supabase
+        run: |
+          log="$RUNNER_TEMP/supabase-start.log"
+          if ! npx supabase start > "$log" 2>&1; then
+            grep -viE 'key|secret|token|password|eyJ|sb_|postgres(ql)?://' "$log" | tail -n 60
+            exit 1
+          fi
+      # The same .env a developer writes by hand from `npm run db:status`.
+      - name: Write .env from the local stack
+        run: |
+          status="$RUNNER_TEMP/supabase-status.env"
+          npx supabase status -o env > "$status" 2>/dev/null
+          value() { sed -n "s/^$1=\"\(.*\)\"$/\1/p" "$status"; }
+          url="$(value API_URL)"
+          publishable="$(value PUBLISHABLE_KEY)"
+          secret="$(value SECRET_KEY)"
+          db_url="$(value DB_URL)"
+          password="$(openssl rand -hex 16)"
+          for v in "$url" "$publishable" "$secret" "$db_url"; do
+            if [ -z "$v" ]; then echo "A value is missing from supabase status"; exit 1; fi
+          done
+          for v in "$publishable" "$secret" "$db_url" "$password"; do
+            echo "::add-mask::$v"
+          done
+          {
+            echo "VITE_SUPABASE_URL=$url"
+            echo "VITE_SUPABASE_PUBLISHABLE_KEY=$publishable"
+            echo "SUPABASE_SECRET_KEY=$secret"
+            echo "SUPABASE_DB_URL=$db_url"
+            echo "DEV_USER_PASSWORD=$password"
+          } > .env
+          rm "$status"
+      - run: npm run dev:users
+      - run: npm run test:integration

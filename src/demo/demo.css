@@ -1,0 +1,130 @@
+/* The labels and notices of the demo mode (docs/design/demo-mode.md). Own colours: they
+   sit on the customer, staff and login pages alike. White on #b3261e: 6.5:1. */
+.demo-note {
+  margin: 8px 0;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: #fbeaea;
+  color: #8e1b1b;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* The label is one frame with the QR: same width, no gap. The outline takes
+   no room, so the QR keeps its 240px. */
+.demo-qr {
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 4px;
+}
+.demo-qr-label {
+  box-sizing: border-box;
+  width: min(248px, 100%);
+  padding: 4px 8px;
+  border-radius: 8px 8px 0 0;
+  background: #b3261e;
+  color: #fff;
+  font: 700 20px/1.4 'Kanit', system-ui, sans-serif;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+}
+.demo-qr .wt-qr {
+  outline: 4px solid #b3261e;
+}
+
+/* The step in front of the QR */
+.demo-warn {
+  padding: 14px 12px;
+  border-radius: 12px;
+  border: 3px solid #b3261e;
+  background: #fbeaea;
+  color: #8e1b1b;
+  font-weight: 700;
+  text-align: center;
+}
+.demo-warn-title {
+  margin: 0 0 4px;
+  color: inherit;
+  font: 700 26px/1.35 'Kanit', system-ui, sans-serif;
+}
+.demo-warn-title:focus {
+  outline: none;
+}
+
+/* The "i" button of the customer's menu header: a 28px mark, 44px to press.
+   Its text opens on a line of its own under the logo and the table. */
+.cm-header-inner:has(> .demo-about) {
+  flex-wrap: wrap;
+}
+.demo-about {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.demo-about-mark {
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  font: 700 17px/24px 'Kanit', system-ui, sans-serif;
+  text-align: center;
+}
+.demo-about-text {
+  order: 1;
+  flex: 1 0 100%;
+  margin: 0;
+  font-weight: 600;
+}
+
+/* After the first dish: above the cart bar (its height is set by
+   DemoNotices.tsx) and above the "ใส่ตะกร้าแล้ว" message (48px + gaps). */
+.demo-notice-area {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--demo-notice-bottom, 0px) + 72px + env(safe-area-inset-bottom));
+  z-index: 6;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.demo-notice {
+  box-sizing: border-box;
+  width: min(448px, 100% - 32px);
+  padding: 6px 6px 6px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 2px solid #013a19;
+  border-radius: 14px;
+  background: #fff;
+  color: #1a2419;
+  font-weight: 600;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.25);
+  pointer-events: auto;
+}
+.demo-notice p {
+  flex: 1;
+  margin: 0;
+}
+.demo-notice-close {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: 700 26px/1 'Kanit', system-ui, sans-serif;
+  cursor: pointer;
+}

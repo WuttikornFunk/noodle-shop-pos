@@ -1,0 +1,111 @@
+/* T8.1 the receipt page (/r/:token). Colours are the .cm variables of
+ * customer.css; classes are new (rc-*), no existing class is changed. */
+.rc-page {
+  align-items: stretch;
+  padding: 16px;
+  gap: 16px;
+}
+.rc-card {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 24px 20px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.rc-page.cm-page {
+  max-width: 600px;
+}
+.rc-shop {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-head);
+  font-size: 18px;
+  color: var(--green);
+}
+.rc-title {
+  margin: 4px 0 4px;
+  text-align: center;
+  font-size: 24px;
+}
+.rc-paid {
+  margin: 0 0 16px;
+  text-align: center;
+  color: var(--muted);
+}
+.rc-lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.rc-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.rc-line-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.rc-name {
+  font-weight: 600;
+}
+.rc-variant {
+  font-weight: 400;
+}
+.rc-options,
+.rc-qty {
+  color: var(--muted);
+}
+.rc-price {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.rc-none {
+  margin: 0;
+  padding: 12px 0;
+  text-align: center;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.rc-total {
+  margin: 16px 0 4px;
+  text-align: right;
+  font-family: var(--font-head);
+  font-size: 32px;
+  line-height: 1.2;
+  color: var(--green);
+}
+.rc-method {
+  margin: 0;
+  text-align: right;
+}
+.rc-note {
+  margin: 16px 0 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 16px;
+}
+.rc-message {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.rc-message p {
+  margin: 0;
+}
+.rc-message-title {
+  font-size: 24px;
+}

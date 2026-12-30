@@ -1,0 +1,17 @@
+// The demo site on Cloudflare Workers, static files only: no Worker script and
+// no binding. Steps: docs/deploy-demo.md, part 3.
+// Never put a key or an account id here. The VITE_* values are build variables
+// in the Cloudflare dashboard. Checked by tests/unit/workers-config.test.ts.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Must be the same as the Worker name in the dashboard, or the build fails.
+  "name": "noodle-pos-demo",
+  "compatibility_date": "2026-12-17",
+  "assets": {
+    "directory": "./dist",
+    // /login, /t/... and /r/... are routes inside the app: send index.html.
+    "not_found_handling": "single-page-application"
+  },
+  // Old versions and other branches get no public address.
+  "preview_urls": false
+}

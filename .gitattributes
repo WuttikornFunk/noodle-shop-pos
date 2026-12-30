@@ -1,0 +1,13 @@
+# T9.6: line endings are LF, in the repository and in a fresh checkout, also on
+# Windows with core.autocrlf=true (eol= here wins over that setting).
+# No file needs CRLF (no .bat / .cmd / .ps1 in the repository).
+* text=auto eol=lf
+
+# Binary: never converted, never diffed as text.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary

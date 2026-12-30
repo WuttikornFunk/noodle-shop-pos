@@ -1,0 +1,583 @@
+/* T2.4 part 2: /manager/menu, and the pictures and the notice bar the overview
+ * uses too. The header, banner, buttons and sheets are the waiter screen's
+ * (waiter.css); the colours are its variables, no colour is written here. */
+.mg .wt-main {
+  box-sizing: border-box;
+  width: min(100%, 1200px);
+  margin-inline: auto;
+  /* room for the notice at the bottom */
+  padding-bottom: 160px;
+}
+
+.mg h3 {
+  margin: 0;
+  font-family: var(--font-head);
+  color: inherit;
+  letter-spacing: normal;
+}
+
+.mg-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.mg-search {
+  flex: 1 1 150px;
+  min-width: 0;
+  min-height: 54px;
+  padding: 0 18px;
+  border: 2px solid var(--muted);
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--text);
+  font: 400 18px var(--font-body);
+}
+.mg-only {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 0 18px;
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: var(--lift);
+  font: 600 17px var(--font-head);
+  cursor: pointer;
+}
+.mg-only:has(:checked) {
+  background: var(--green);
+  color: var(--on-dark);
+}
+.mg-only:has(:focus-visible) {
+  outline: 3px solid var(--orange);
+  outline-offset: 2px;
+}
+.mg-only input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--gold);
+}
+/* The category cards: white, the green slider over them, then the pictures
+ * and names. The slider moves one card and one gap per category. */
+.mg-chips {
+  --mg-gap: 12px;
+  margin: 0 -16px;
+  margin-bottom: -20px;
+  padding: 2px 16px 38px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.mg-chips::-webkit-scrollbar {
+  display: none;
+}
+.mg-chips-row {
+  position: relative;
+  isolation: isolate;
+  width: max-content;
+  display: flex;
+  gap: var(--mg-gap);
+}
+.mg-chip,
+.mg-chip-slider {
+  box-sizing: border-box;
+  width: 100px;
+  border-radius: 24px;
+}
+.mg-chip {
+  position: relative;
+  min-height: 112px;
+  padding: 10px 4px;
+  border: none;
+  background: none;
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font: 600 16px/1.2 var(--font-head);
+  cursor: pointer;
+}
+.mg-chip::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: inherit;
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+.mg-chip-slider {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: -1;
+  background: var(--green);
+}
+.mg-chip[aria-pressed='true'] {
+  color: var(--on-dark);
+}
+[data-wide] .mg-chips {
+  --mg-gap: 14px;
+  margin-inline: -30px;
+  padding-inline: 30px;
+}
+[data-wide] :is(.mg-chip, .mg-chip-slider) {
+  width: 112px;
+}
+
+.mg-photo {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--orange-bg);
+  color: var(--muted);
+}
+.mg-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mg-photo svg {
+  width: 60%;
+  height: 60%;
+}
+.mg-card .mg-photo {
+  width: 84px;
+  height: 84px;
+}
+.mg-card--off .mg-photo {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+
+.mg-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mg-chip-slider {
+    transition: transform 0.45s cubic-bezier(0.3, 1.3, 0.5, 1);
+  }
+  .mg-chip {
+    transition: color 0.25s;
+  }
+  .mg-list {
+    animation: mg-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .mg-list[data-from='left'] {
+    --mg-from: -36px;
+  }
+  @keyframes mg-in {
+    from {
+      opacity: 0;
+      transform: translateX(var(--mg-from, 36px));
+    }
+  }
+}
+
+.mg-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mg-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr));
+  align-items: start;
+  gap: 12px;
+}
+.mg-card {
+  min-width: 0;
+  padding: 14px;
+  background: var(--card);
+  border: 2px solid transparent;
+  border-radius: 26px;
+  box-shadow: var(--lift);
+}
+.mg-card--off {
+  border-style: dashed;
+  border-color: var(--red);
+}
+.mg-main--stale :is(.mg-card, .mg-extras) {
+  filter: grayscale(1);
+  border-style: dashed;
+  border-color: var(--muted);
+}
+
+/* "ของเพิ่ม": white boxes with a line for each option. The last two columns are
+ * as wide in every row, so the prices, buttons and switches are in line. */
+.mg-extras-boxes {
+  display: grid;
+  gap: 14px;
+}
+[data-wide] .mg-extras-boxes {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 20px;
+}
+.mg-extras[data-kind='hidden'] {
+  grid-column: 1 / -1;
+}
+.mg-extras {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 16px 14px 10px;
+  border: 2px solid transparent;
+  border-radius: 28px;
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+.mg-extras h2 {
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.mg .mg-extras-hint {
+  margin-bottom: 10px;
+  color: var(--muted);
+}
+.mg-extras-head {
+  margin-inline: -6px;
+  padding: 6px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 12px;
+  border-radius: 14px;
+  background: var(--cream);
+}
+.mg-extras-head h3 {
+  min-width: 0;
+  font-size: 17px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.mg-extras-used {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 15px;
+}
+.mg .mg-extras ul {
+  margin-bottom: 12px;
+}
+.mg-opt {
+  box-sizing: border-box;
+  min-height: 60px;
+  padding: 7px 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 56px 86px;
+  align-content: center;
+  align-items: center;
+  column-gap: 10px;
+}
+.mg-opt + .mg-opt {
+  border-top: 1px solid var(--line);
+}
+.mg-opt > :is(.mg-edit, .mg-switch) {
+  grid-row: 1 / span 2;
+  width: 100%;
+}
+.mg-opt > .mg-edit {
+  grid-column: 2;
+}
+.mg-opt > .mg-switch {
+  grid-column: 3;
+}
+.mg-opt-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+}
+.mg-opt-name {
+  min-width: 0;
+  font: 600 17px/1.35 var(--font-head);
+  overflow-wrap: anywhere;
+}
+.mg-opt-price {
+  font: 700 16px/1.35 var(--font-head);
+  white-space: nowrap;
+}
+.mg-opt-under {
+  grid-row: 2;
+  min-width: 0;
+}
+/* nothing under the name: it is in the middle of the row */
+.mg-opt-under:empty {
+  display: none;
+}
+.mg-opt:has(.mg-opt-under:empty) :is(.mg-opt-line, .mg-opt-name) {
+  grid-row: 1 / span 2;
+}
+.mg-opt .mg-cost--none {
+  color: var(--orange-text);
+}
+.mg-opt .mg-edit {
+  min-height: 44px;
+  padding: 0;
+  border: 2px solid transparent;
+  font: 600 16px var(--font-head);
+  cursor: pointer;
+}
+.mg-opt .mg-edit:disabled {
+  border: 2px dashed var(--muted);
+  color: var(--muted);
+  cursor: default;
+}
+/* Closed: grey, and the words say it. */
+.mg-opt--off {
+  margin-inline: -6px;
+  padding-inline: 6px;
+  border-radius: 12px;
+  background: var(--chip);
+}
+.mg-opt--off .mg-opt-line {
+  color: var(--muted);
+}
+/* Wide: the price has a column of its own. */
+[data-wide] .mg-extras {
+  padding: 20px 20px 14px;
+}
+[data-wide] .mg-opt {
+  grid-template-columns: minmax(0, 1fr) auto 56px 86px;
+  column-gap: 12px;
+}
+[data-wide] .mg-opt-line {
+  display: contents;
+}
+[data-wide] .mg-opt--off .mg-opt-line > * {
+  color: var(--muted);
+}
+[data-wide] .mg-opt-price {
+  grid-area: 1 / 2 / span 2;
+  font-size: 17px;
+}
+[data-wide] .mg-opt > .mg-edit {
+  grid-column: 3;
+}
+[data-wide] .mg-opt > .mg-switch {
+  grid-column: 4;
+}
+.mg-card-head,
+.mg-row-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mg-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.mg .mg-rows {
+  margin-top: 10px;
+  display: grid;
+  gap: 10px;
+}
+.mg-row {
+  padding: 10px 10px 10px 16px;
+  border-radius: 18px;
+  background: var(--page, var(--cream));
+}
+.mg-row-name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.mg-price {
+  font: 700 19px var(--font-head);
+}
+p.mg-cost {
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 400;
+}
+p.mg-cost--none {
+  color: var(--red);
+  font-weight: 700;
+}
+.mg-edit {
+  border-color: transparent;
+  border-radius: 14px;
+  background: var(--orange-bg);
+  color: var(--orange-text);
+}
+.mg-edit:disabled {
+  background: var(--card);
+}
+.mg-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.mg .mg-profit {
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--chip);
+  font-weight: 700;
+}
+.mg-profit span {
+  display: block;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 400;
+}
+.mg-row-line .wt-btn {
+  flex: none;
+}
+
+/* On: filled green with the knob on the right. Off: white, red edge, knob on
+ * the left. The word says it too, not the colour only. */
+.mg-switch {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 86px;
+  min-height: 44px;
+  padding: 0 8px 0 12px;
+  border: 2px solid var(--red);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--red);
+  font: 700 15px var(--font-head);
+  cursor: pointer;
+}
+.mg-switch::before {
+  content: '';
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.mg-switch[aria-checked='true'] {
+  flex-direction: row-reverse;
+  padding: 0 12px 0 8px;
+  border-color: var(--green);
+  background: var(--green);
+  color: var(--on-dark);
+}
+.mg-switch:disabled {
+  cursor: default;
+  border-style: dashed;
+}
+.mg-switch:focus-visible,
+.mg-edit:focus-visible,
+.mg-chip:focus-visible,
+.mg-close:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: -3px;
+}
+
+.mg .mg-badge {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: var(--red);
+  color: var(--on-dark);
+  font: 700 14px/1.6 var(--font-head);
+}
+.mg .mg-hidden,
+.mg .mg-used,
+.mg .mg-last {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.mg-step {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.mg .mg-confirm {
+  font: 700 22px/1.35 var(--font-head);
+  overflow-wrap: anywhere;
+}
+.mg .mg-warning {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--orange-bg);
+  color: var(--orange-text);
+  font-weight: 700;
+}
+
+.mg-bottom {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+}
+.mg-saving,
+.mg-notice {
+  box-sizing: border-box;
+  width: min(100%, 560px);
+  padding: 10px 14px;
+  border-radius: 14px;
+  box-shadow: 0 4px 16px var(--shadow);
+  font-weight: 700;
+}
+.mg-saving {
+  background: var(--card);
+  border: 2px solid var(--green);
+  color: var(--green);
+}
+.mg-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.mg-notice-text {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.mg-notice p.mg-notice-hint {
+  font-size: 15px;
+  font-weight: 400;
+}
+.mg-notice--ok {
+  background: var(--green);
+  color: var(--on-dark);
+}
+.mg-notice--warn {
+  background: var(--note-bg);
+  border: 2px solid var(--orange-deep);
+  color: var(--text);
+}
+.mg-notice--error {
+  background: var(--red);
+  color: var(--on-dark);
+}
+.mg-close {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: 700 24px/1 var(--font-head);
+  cursor: pointer;
+}

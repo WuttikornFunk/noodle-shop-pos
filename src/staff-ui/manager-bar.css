@@ -1,0 +1,171 @@
+/* The manager's bar at the bottom of a narrow screen (ManagerBar.tsx) and its
+ * sheet. The colours are the shop's (docs/design/customer-ui.md), written in
+ * this block only. Everything here needs .nb on the page: the kitchen's and
+ * the waiter's own screens never change. */
+.nb,
+.nb-sheet {
+  --green: #013a19;
+  --card: #ffffff;
+  --text: #1a2419;
+  --muted: #4a5547; /* on white 7.8:1 */
+  --cream: #fcebdd;
+  --orange: #c9561a;
+  --font-head: 'Kanit', system-ui, sans-serif;
+}
+:root:has(.nb) {
+  --nb-h: calc(76px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Over the page and its bars (6 at most), under the sheets (10). */
+.nb {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 7;
+  box-sizing: border-box;
+  height: var(--nb-h);
+  padding: 8px 8px 0;
+  background: var(--card);
+  box-shadow: 0 -8px 24px rgb(74 60 20 / 0.12);
+  letter-spacing: normal;
+}
+.nb-tabs {
+  position: relative;
+  width: min(100%, 560px);
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.nb-tabs .nb-slider {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 20%;
+  border-radius: 20px;
+  background: var(--green);
+}
+.nb-tab {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: 60px;
+  padding: 0;
+  border: none;
+  border-radius: 20px;
+  background: none;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font: 600 14px/1.3 var(--font-head);
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+.nb-tab[data-on] {
+  color: var(--card);
+}
+.nb-tab:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: -3px;
+}
+
+/* The page ends above the bar, and what a page sticks to the bottom of the
+ * screen floats over it (the bar has the iPhone's safe area already). */
+#root:has(> .nb) {
+  padding-bottom: var(--nb-h);
+}
+#root:has(> .nb) :is(.wt, .kb) {
+  min-height: 0;
+  flex: 1 0 auto;
+}
+#root:has(> .nb) :is(.kb-notices, .wt-toasts, .wt-orderbar, .mg-bottom) {
+  bottom: var(--nb-h);
+  padding-bottom: 12px;
+}
+
+/* "เพิ่มเติม" */
+.nb-sheet {
+  box-sizing: border-box;
+  width: min(100%, 560px);
+  max-width: none;
+  max-height: 92svh;
+  margin: auto auto 0;
+  padding: 0;
+  border: none;
+  border-radius: 30px 30px 0 0;
+  background: var(--card);
+  color: var(--text);
+  text-align: left;
+  letter-spacing: normal;
+}
+.nb-sheet::backdrop {
+  background: rgb(26 36 25 / 0.55);
+}
+.nb-sheet-body {
+  padding: 24px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font: 400 17px/1.5 'Sarabun', system-ui, sans-serif;
+}
+.nb-sheet h2 {
+  margin: 0;
+  color: inherit;
+  font: 700 23px/1.3 var(--font-head);
+  letter-spacing: normal;
+}
+.nb-choice {
+  box-sizing: border-box;
+  min-height: 56px;
+  padding: 0 18px;
+  border: 2px solid var(--green);
+  border-radius: 18px;
+  background: none;
+  color: var(--text);
+  display: grid;
+  place-items: center;
+  font: 600 18px/1.3 var(--font-head);
+  text-decoration: none;
+  cursor: pointer;
+}
+.nb-choice--link {
+  border-color: transparent;
+  background: var(--cream);
+}
+.nb-choice--link[aria-current] {
+  border-color: var(--green);
+}
+.nb-choice--back {
+  border-color: transparent;
+  color: var(--muted);
+}
+.nb-choice:disabled {
+  border-style: dashed;
+  color: var(--muted);
+  cursor: default;
+}
+.nb-choice:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nb-slider {
+    transition: transform 0.4s cubic-bezier(0.3, 1.25, 0.5, 1);
+  }
+  .nb-tab {
+    transition: color 0.25s;
+  }
+  .nb-sheet {
+    animation: nb-rise 0.3s;
+  }
+  @keyframes nb-rise {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+  }
+}

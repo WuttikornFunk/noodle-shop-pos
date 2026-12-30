@@ -1,0 +1,1906 @@
+/* T5.2 + T5.3b customer pages. Design: docs/design/customer-ui.md.
+ * Every colour of the customer pages is a variable in this block, and only
+ * here. Scoped to .cm so the staff pages keep their own look. */
+.cm {
+  --green: #013a19;
+  --cream: #f7f1e3;
+  --card: #ffffff;
+  --line: #e3d8bf;
+  --text: #1a2419;
+  --muted: #4a5547;
+  --orange: #c9561a;
+  --orange-text: #9a3f0e;
+  --orange-bg: #fcebdd;
+  --red: #8e1b1b;
+  --gold: #f2b33d;
+  --photo-bg: #efe6d2;
+  --on-dark: #ffffff;
+  /* T5.3b */
+  --orange-deep: #b4501a; /* "ต้องเลือก" badge: white on it is 5.1:1 */
+  --chip: #efe6d2; /* "ไม่บังคับ" badge */
+  --green-bg: #e2efe4; /* "ทานที่ร้าน" tag */
+  --red-bg: #fbeaea; /* refused cart line */
+  --disabled: #6b7268; /* button that cannot be pressed (white text 5.0:1) */
+  /* soft shadows: under a card, and under a plate on it */
+  --lift: 0 8px 22px rgb(74 60 20 / 0.1);
+  --plate-shadow: radial-gradient(closest-side, rgb(74 60 20 / 0.34), rgb(74 60 20 / 0.14) 62%, transparent);
+  --plate: 128px;
+  /* the category cards: the green slider moves one card and one gap */
+  --tab-w: 92px;
+  --tab-gap: 8px;
+
+  --font-head: 'Kanit', system-ui, sans-serif;
+  --font-body: 'Sarabun', system-ui, sans-serif;
+}
+
+/* The page owns the whole screen: undo the staff layout of #root
+ * (fixed width, centred text, side borders) and the dark scheme. */
+body:has(.cm) {
+  background: #f7f1e3; /* = --cream; body is outside .cm */
+}
+#root:has(> .cm) {
+  width: auto;
+  border-inline: none;
+  text-align: left;
+}
+
+.cm {
+  color-scheme: light;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  /* Last guard against a horizontal page scroll at 360-430px. clip (not
+   * hidden) makes no scroll container, so the sticky bar still works. */
+  overflow-x: clip;
+  background: var(--cream);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  letter-spacing: normal;
+}
+
+/* The 480px column. The green header and footer sit outside it and span
+ * the whole screen. Children get min-width: 0 so wide content (the chip
+ * row) scrolls inside itself instead of widening the page. */
+.cm-page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 480px;
+  min-width: 0;
+  margin: 0 auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.cm-page > * {
+  min-width: 0;
+}
+
+.cm h1,
+.cm h2,
+.cm h3 {
+  font-family: var(--font-head);
+  color: inherit;
+  letter-spacing: normal;
+  margin: 0;
+}
+
+.cm-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 1. Green header: logo left, "คุณนั่ง" box right ------------------------ */
+.cm-header {
+  background: var(--green);
+  color: var(--on-dark);
+}
+.cm-header-inner {
+  box-sizing: border-box;
+  max-width: 480px;
+  margin: 0 auto;
+  /* 10 + 64 (logo) + 10 = 84px high */
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.cm-logo {
+  display: block;
+  height: 64px;
+  width: auto;
+}
+.cm-logo {
+  flex: none;
+}
+/* Compact: as wide as its text (never stretched), both lines centred,
+ * shorter than the 64px logo so the two balance. */
+.cm-seat {
+  flex: none;
+  margin: 0;
+  background: var(--cream);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 6px 12px;
+  text-align: center;
+}
+.cm-seat-label {
+  display: block;
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--muted);
+}
+.cm-seat-name {
+  display: block;
+  font-family: var(--font-head);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* 2. The menu page is one screen high: the header, search box and category
+ * cards stay, each category scrolls by itself -------------------------- */
+#root:has(> .cm .cm-browse) {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+#root > .cm:has(.cm-browse) {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.cm:has(.cm-browse) .cm-header {
+  flex: none;
+  padding-bottom: 26px; /* the search box overlaps the green */
+}
+.cm-browse {
+  min-height: 0;
+}
+
+/* Search box and "ดูบิล" */
+.cm-find {
+  flex: none;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 8px;
+  margin-top: -26px;
+  padding: 0 16px;
+}
+.cm-search {
+  flex: 1;
+  min-width: 0;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--muted);
+  box-shadow: 0 6px 20px rgb(1 58 25 / 0.16);
+}
+.cm-search > svg {
+  flex: none;
+  margin-left: 14px;
+}
+.cm-search:focus-within {
+  outline: 3px solid var(--orange);
+  outline-offset: 2px;
+}
+.cm-search-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 0 8px 0 10px;
+  border: none;
+  outline: none;
+  background: none;
+  color: var(--text);
+  font: 400 17px var(--font-body);
+  appearance: none;
+}
+.cm-search-input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.cm-search-input::-webkit-search-cancel-button {
+  display: none; /* .cm-search-clear does it, the same in every browser */
+}
+.cm-search-clear {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-right: 4px;
+  border: none;
+  border-radius: 14px;
+  background: none;
+  color: inherit;
+  font: 700 26px/1 var(--font-head);
+  cursor: pointer;
+}
+.cm-find .cm-bill-link {
+  padding: 0 16px;
+  border-radius: 18px;
+}
+
+/* 3. Category cards ------------------------------------------------------ */
+.cm-tabs {
+  flex: none;
+}
+.cm-tabs-scroll {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  gap: var(--tab-gap);
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 14px 16px 20px;
+  scrollbar-width: none;
+}
+.cm-tabs-scroll::-webkit-scrollbar {
+  display: none;
+}
+.cm-tab {
+  flex: none;
+  position: relative;
+  box-sizing: border-box;
+  width: var(--tab-w);
+  min-height: 100px;
+  padding: 8px 4px;
+  border: none;
+  border-radius: 20px;
+  background: none;
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: var(--font-head);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+/* Three layers: the white cards, the green slider over them, then the
+ * pictures and names. The slider moves one card and one gap per category;
+ * --cm-pos is written by CustomerMenuPage while the menu is swiped. */
+.cm-tab::before,
+.cm-slider {
+  content: '';
+  position: absolute;
+  border-radius: 20px;
+}
+.cm-tab::before {
+  inset: 0;
+  z-index: -2;
+  background: var(--card);
+}
+.cm-slider {
+  z-index: -1;
+  left: 16px;
+  top: 14px;
+  bottom: 20px;
+  width: var(--tab-w);
+  background: var(--green);
+  box-shadow: 0 8px 16px rgb(1 58 25 / 0.28);
+  transform: translateX(calc(var(--cm-pos, 0) * (var(--tab-w) + var(--tab-gap))));
+}
+.cm-tab[aria-current='true'] {
+  color: var(--on-dark);
+}
+.cm-tab-photo {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--orange-bg);
+  color: var(--muted);
+}
+.cm-tab-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cm-tab-photo svg {
+  width: 32px;
+  height: 32px;
+}
+.cm-tab-name {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cm-tab {
+    transition: color 0.2s;
+  }
+  .cm-tabs-scroll[data-tapped] .cm-slider {
+    transition: transform 0.35s cubic-bezier(0.3, 1.2, 0.5, 1);
+  }
+}
+/* A low screen (a phone on its side, large text): names only. */
+@media (max-height: 520px) {
+  .cm-tab {
+    min-height: 44px;
+  }
+  .cm-tab-photo {
+    display: none;
+  }
+}
+.cm-button:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 2px;
+}
+
+/* 4. The categories side by side, and the card grid ---------------------- */
+.cm-menu {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.cm-pager {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.cm-pager::-webkit-scrollbar {
+  display: none;
+}
+.cm-pager[hidden] {
+  display: none;
+}
+.cm-section {
+  flex: none;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 4px 16px 20px;
+  overflow-y: auto;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+/* A computer's scroll bar: thin, in the page's colours. */
+.cm-section,
+.cm-found {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.cm-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--green);
+  margin-bottom: 12px;
+}
+.cm-section-title {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.cm-section-count {
+  flex: none;
+  font-size: 16px;
+  color: var(--muted);
+}
+.cm-grid > li {
+  min-width: 0;
+}
+.cm-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+/* room for the plate, which stands over the card's top edge */
+.cm-grid > li {
+  box-sizing: border-box;
+  padding-top: 40px;
+}
+.cm-grid > .cm-card {
+  height: auto;
+  margin-top: 40px;
+}
+
+/* "น้ำแข็ง ผักสด ฟรี" on top of the first category (FreeBanner.tsx) */
+.cm-free-banner {
+  position: relative;
+  box-sizing: border-box;
+  min-height: 96px;
+  margin: 16px 0 14px;
+  padding: 10px 16px 10px 132px;
+  display: flex;
+  align-items: center;
+  border-radius: 26px;
+  background: var(--orange-bg);
+  color: var(--text);
+}
+.cm-free-banner p {
+  position: relative;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+.cm-free-banner strong {
+  font: 700 19px/1.3 var(--font-head);
+}
+.cm-free-shapes {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle at calc(100% - 16px) 10px, transparent 24px, var(--orange) 24.5px 45px, transparent 45.5px),
+    radial-gradient(circle at calc(100% - 62px) calc(100% + 10px), var(--gold) 34px, transparent 34.5px);
+}
+.cm-free-mascot {
+  position: absolute;
+  left: 12px;
+  bottom: 0;
+}
+@media (max-width: 359px) {
+  .cm-free-banner {
+    padding-left: 104px;
+  }
+  .cm-free-shapes {
+    background: radial-gradient(circle at calc(100% - 30px) calc(100% + 14px), var(--gold) 34px, transparent 34.5px);
+  }
+  .cm-free-mascot {
+    left: 8px;
+    width: 92px;
+    height: 92px;
+  }
+}
+.cm-self-service {
+  margin: 20px 0 0;
+  padding: 12px 16px;
+  border-radius: 18px;
+  background: var(--green);
+  color: var(--on-dark);
+  text-align: center;
+  font: 600 17px/1.35 var(--font-head);
+}
+.cm-free {
+  color: var(--gold);
+}
+
+/* Search results: one list, a row for each dish */
+.cm-found-count {
+  flex: none;
+  margin: 0;
+  padding: 0 18px 8px;
+  color: var(--muted);
+}
+.cm-found {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 16px 20px;
+}
+.cm-found-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.cm-found .cm-card {
+  flex-direction: row;
+  align-items: center;
+}
+.cm-found .cm-card-link,
+.cm-found .cm-card[data-sold-out='true'] {
+  flex-direction: row;
+  align-items: center;
+}
+.cm-found .cm-card {
+  --plate: 76px;
+}
+.cm-found .cm-photo {
+  margin: 8px 0 8px 10px;
+}
+.cm-found .cm-photo svg {
+  width: 44px;
+  height: 44px;
+}
+.cm-found .cm-card-body {
+  min-width: 0;
+  gap: 2px;
+}
+.cm-found .cm-card-name {
+  min-height: 0;
+}
+.cm-found .cm-card-link .cm-add {
+  position: static;
+  flex: none;
+  margin-right: 12px;
+}
+.cm-found .cm-card-link .cm-card-price {
+  padding-right: 0;
+}
+.cm-found .cm-quick {
+  flex: none;
+  padding: 0 12px 0 0;
+}
+.cm-card-category {
+  color: var(--muted);
+  font-size: 16px;
+}
+
+/* 5. Card ---------------------------------------------------------------- */
+.cm-card {
+  box-sizing: border-box;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  border-radius: 26px;
+  box-shadow: var(--lift);
+}
+/* A round plate, over the card's top edge. The pictures have a transparent
+ * ground; the cream circle is for a dish without one, and until it is there. */
+.cm-photo {
+  flex: none;
+  box-sizing: border-box;
+  width: var(--plate);
+  height: var(--plate);
+  margin: -40px auto 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  position: relative;
+  isolation: isolate;
+}
+/* (drawn, not filter: drop-shadow, which Chrome cuts into squares here) */
+.cm-photo:has(img)::before,
+.cd-photo:has(img)::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 45% 2% -13%;
+  background: var(--plate-shadow);
+}
+.cm-photo:not(:has(img)) {
+  background: var(--orange-bg);
+  box-shadow: 0 9px 14px rgb(74 60 20 / 0.16);
+}
+.cm-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.cm-photo svg {
+  width: 60px;
+  height: 60px;
+}
+.cm-card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 12px;
+}
+.cm-card-name {
+  overflow-wrap: anywhere;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.35;
+  /* at least two lines, so prices in one row line up */
+  min-height: calc(2 * 1.35em);
+}
+.cm-card-price {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.cm-price {
+  font-family: var(--font-head);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text);
+}
+.cm-badge {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-family: var(--font-head);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.cm-badge-special {
+  background: var(--orange-bg);
+  color: var(--orange-text);
+}
+.cm-badge-soldout {
+  background: var(--red);
+  color: var(--on-dark);
+}
+
+/* Sold out: still shown, faded, no price. Only the photo is faded; the
+ * name turns --muted instead, so its text keeps >= 4.5:1 contrast. */
+.cm-card[data-sold-out='true'] .cm-photo {
+  opacity: 0.45;
+}
+.cm-card[data-sold-out='true'] .cm-card-name {
+  color: var(--muted);
+}
+.cm-card[data-sold-out='true'] .cm-photo {
+  filter: grayscale(1);
+}
+
+/* Loading skeleton ------------------------------------------------------- */
+.cm-bone {
+  background: var(--photo-bg);
+  border-radius: 8px;
+}
+.cm-bone-seat {
+  flex: none;
+  width: 72px;
+  height: 50px;
+  border-radius: 10px;
+  background: var(--cream);
+  opacity: 0.85;
+}
+.cm-bone-tab {
+  flex: none;
+  width: var(--tab-w);
+  height: 100px;
+  border-radius: 20px;
+}
+.cm-bone-line {
+  height: 18px;
+}
+.cm-bone-price {
+  height: 22px;
+  width: 60%;
+  margin-top: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cm-bone {
+    animation: cm-pulse 1.4s ease-in-out infinite;
+  }
+}
+@keyframes cm-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* Message screens (bad QR, load failed) ---------------------------------- */
+.cm-message {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 32px 16px;
+  text-align: center;
+}
+.cm-message-text {
+  font-family: var(--font-head);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text);
+}
+/* Main action. White on --orange is 4.4:1, so the label is large text
+ * (20px bold, >= 14pt bold: 3:1 is enough). */
+.cm-button {
+  min-height: 48px;
+  padding: 0 28px;
+  border: none;
+  border-radius: 999px;
+  background: var(--orange);
+  color: var(--on-dark);
+  font-family: var(--font-head);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+/* ======================================================================
+ * T5.3b: shared by the menu, dish and cart pages
+ * ====================================================================== */
+.cm-button-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+.cm-button[aria-disabled='true'],
+.cm-button:disabled {
+  background: var(--disabled);
+  cursor: default;
+}
+.cm a:focus-visible,
+.cm button:focus-visible,
+.cm textarea:focus-visible,
+.cd-input:focus-visible + .cd-mark,
+.cd-chip:has(.cd-input:focus-visible),
+.cd-dining-choice:has(.cd-input:focus-visible) {
+  outline: 3px solid var(--orange);
+  outline-offset: 2px;
+}
+/* price_cart states: no figure while loading / failed (rule D3) */
+.cm-price-wait {
+  color: var(--muted);
+  font-size: 16px;
+}
+.cm-price-retry {
+  border: none;
+  background: none;
+  padding: 0;
+  min-height: 44px;
+  color: var(--red);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* − 1 + stepper */
+.cm-stepper {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  padding: 2px;
+}
+.cm-step {
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 999px;
+  background: var(--cream);
+  color: var(--green);
+  font-family: var(--font-head);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+.cm-step:disabled {
+  color: var(--disabled);
+  background: transparent;
+  cursor: default;
+}
+.cm-step-value {
+  min-width: 2ch;
+  text-align: center;
+  font-family: var(--font-head);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+/* Bars fixed at the bottom (dish page, cart page) */
+.cm-bottom-space {
+  height: 112px;
+}
+.cm-bottombar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  background: var(--card);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -4px 16px rgb(0 0 0 / 0.08);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.cm-bottombar-inner {
+  box-sizing: border-box;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 12px 16px;
+}
+
+/* "ใส่ตะกร้าแล้ว": at the bottom, just above the page's fixed bar
+ * (--cm-toast-bottom = its height, set by CustomerShell; 0 = no bar),
+ * so it never covers the middle of the page or the header. */
+.cm-toast-area {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--cm-toast-bottom, 0px) + 12px + env(safe-area-inset-bottom));
+  z-index: 6;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.cm-toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  pointer-events: auto;
+  margin: 0 16px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: var(--green);
+  color: var(--on-dark);
+  font-family: var(--font-head);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* Menu: card link, "+" and the cart bar ---------------------------------- */
+.cm-card-link {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 26px;
+  color: inherit;
+  text-decoration: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cm-photo,
+  .cm-add {
+    transition: transform 0.3s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+  .cm-card-link:active .cm-add,
+  .cm-quick .cm-add:active {
+    transform: scale(0.92);
+  }
+  @media (hover: hover) {
+    .cm-grid .cm-card-link:hover .cm-photo {
+      transform: translateY(-5px) rotate(6deg);
+    }
+  }
+}
+.cm-add {
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--orange);
+  color: var(--on-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-head);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+}
+.cm-card-link .cm-add {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+}
+/* keep the price clear of the "+" */
+.cm-card-link .cm-card-price {
+  min-height: 44px;
+  padding-right: 48px;
+}
+.cm-card[data-quick] .cm-card-price {
+  min-height: 0;
+  padding-right: 0;
+}
+/* In the grid every card ends the same way, so the prices of a row stand on
+ * one line: the price, then 44px for "+" or the stepper (and the tag beside
+ * "+"). A card with a real "+" has that row outside the link (.cm-quick). */
+.cm-grid .cm-card-body {
+  padding-bottom: 10px;
+}
+.cm-grid .cm-card-price {
+  display: grid;
+  grid-template-rows: auto 44px;
+  justify-items: start;
+  gap: 4px;
+  padding-right: 0;
+}
+.cm-grid .cm-card[data-quick] .cm-card-body {
+  padding-bottom: 4px;
+}
+.cm-grid .cm-card[data-quick] .cm-card-price {
+  grid-template-rows: auto;
+}
+/* The real "+" button / the stepper: a row of its own, "+" always in the
+ * same corner, so pressing again adds one more. */
+.cm-quick {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 10px 10px;
+}
+.cm-quick .cm-add {
+  cursor: pointer;
+}
+.cm-quick .cm-stepper {
+  gap: 0;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: var(--orange-bg);
+}
+.cm-quick .cm-step {
+  border-radius: 999px;
+  background: none;
+  color: var(--orange-text);
+}
+@media (max-width: 359px) {
+  .cm-price {
+    font-size: 20px;
+  }
+  .cm-grid .cm-card {
+    --plate: 116px;
+  }
+  .cm-grid .cm-card-body {
+    padding-inline: 10px;
+  }
+  .cm-grid .cm-card-link .cm-add {
+    right: 6px;
+  }
+  .cm-grid .cm-badge {
+    padding-inline: 4px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+}
+.cm-cartbar {
+  flex: none;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 8px 16px calc(12px + env(safe-area-inset-bottom));
+}
+.cm-cartbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 64px;
+  box-sizing: border-box;
+  padding: 8px 10px 8px 18px;
+  border-radius: 22px;
+  background: var(--green);
+  color: var(--on-dark);
+  box-shadow: 0 6px 18px rgb(1 58 25 / 0.3);
+}
+.cm-cartbar-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.cm-cartbar-count {
+  font-size: 16px;
+}
+.cm-cartbar-total {
+  font-family: var(--font-head);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.cm-cartbar .cm-cartbar-status {
+  color: inherit;
+}
+.cm-cartbar-go {
+  flex: none;
+  padding: 0 20px;
+  border-radius: 16px;
+}
+
+/* ======================================================================
+ * Dish page (/t/:token/item/:id)
+ * ====================================================================== */
+.cd {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+}
+.cd-photo {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 3 / 2;
+  background: var(--orange-bg);
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 24px; /* what the sheet covers */
+  box-sizing: border-box;
+}
+.cd-photo img,
+.cd-no-photo {
+  display: block;
+  width: auto;
+  height: 92%;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.cd-photo:has(img)::before {
+  inset: 50% 18% 2%;
+}
+.cd-no-photo {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--card);
+}
+.cd-no-photo svg {
+  width: 96px;
+  height: 96px;
+}
+.cd-back,
+.cc-back {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.cd-back {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: var(--card);
+  color: var(--green);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.2);
+}
+.cm-toast {
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.25);
+}
+.cd-back svg {
+  width: 24px;
+  height: 24px;
+}
+.cd-sheet {
+  position: relative;
+  margin-top: -24px;
+  border-radius: 24px 24px 0 0;
+  background: var(--cream);
+  padding: 20px 16px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.cd-name {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--green);
+}
+.cd-group {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 14px 14px 10px;
+  scroll-margin: 16px;
+  transition: box-shadow 0.2s;
+}
+.cd-group[data-highlight='true'] {
+  border-color: var(--orange);
+  box-shadow: 0 0 0 3px var(--orange);
+}
+.cd-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.cd-group-title {
+  font-family: var(--font-head);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text);
+}
+.cd-badge {
+  flex: none;
+  border-radius: 999px;
+  padding: 2px 10px;
+  background: var(--chip);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.cd-badge[data-required='true'] {
+  background: var(--orange-deep);
+  color: var(--on-dark);
+}
+/* The real radio / checkbox stays in the page (keyboard, screen reader);
+ * .cd-mark next to it is what is drawn. */
+.cd-input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+}
+.cd-rows {
+  display: flex;
+  flex-direction: column;
+}
+.cd-row {
+  position: relative;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  cursor: pointer;
+}
+.cd-rows > .cd-row:first-child {
+  border-top: none;
+}
+.cd-row[data-off='true'] {
+  cursor: default;
+  color: var(--muted);
+}
+.cd-row-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 17px;
+  line-height: 1.35;
+}
+.cd-row-sub {
+  display: block;
+  font-size: 14px;
+  color: var(--muted);
+}
+/* prices in one straight column on the right */
+.cd-row-price {
+  flex: none;
+  min-width: 3.5ch;
+  text-align: right;
+  font-family: var(--font-head);
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.cd-row-price[data-free='true'] {
+  color: var(--green);
+}
+.cd-soldout {
+  color: var(--red);
+  font-weight: 700;
+}
+.cd-mark {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  box-sizing: border-box;
+  border: 2px solid var(--muted);
+  background: var(--card);
+}
+.cd-mark-radio {
+  border-radius: 999px;
+}
+.cd-mark-check {
+  border-radius: 6px;
+}
+.cd-input:checked + .cd-mark {
+  border-color: var(--green);
+  background: var(--green);
+  box-shadow: inset 0 0 0 4px var(--card);
+}
+.cd-input:checked + .cd-mark-check {
+  box-shadow: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      center / 18px no-repeat,
+    var(--green);
+}
+.cd-input:disabled + .cd-mark {
+  border-color: var(--line);
+  background: var(--cream);
+}
+.cd-full {
+  margin: 6px 0 2px;
+  font-size: 14px;
+  color: var(--orange-text);
+}
+/* min 1 / max 1 groups (noodle type): chips, 3 columns */
+.cd-chips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 4px 0 6px;
+}
+.cd-chip {
+  position: relative;
+  min-height: 52px;
+  box-sizing: border-box;
+  padding: 4px 6px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-family: var(--font-head);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+}
+.cd-chip:has(.cd-input:checked) {
+  border-color: var(--green);
+  background: var(--green);
+  color: var(--on-dark);
+}
+.cd-chip[data-off='true'] {
+  background: var(--cream);
+  color: var(--muted);
+  cursor: default;
+}
+.cd-chip .cd-soldout,
+.cd-chip-price {
+  font-size: 13px;
+}
+.cd-dining {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 4px 0 6px;
+}
+.cd-dining-choice {
+  position: relative;
+  min-height: 52px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-head);
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cd-dining-choice:has(.cd-input:checked) {
+  border-color: var(--green);
+  background: var(--green);
+  color: var(--on-dark);
+}
+.cd-note {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 72px;
+  margin-top: 4px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+  resize: vertical;
+}
+.cd-note-count {
+  margin: 4px 0 0;
+  text-align: right;
+  font-size: 14px;
+  color: var(--muted);
+}
+.cd-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.cd-bar-note {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--red);
+  font-size: 15px;
+  font-weight: 600;
+}
+.cd-add {
+  flex: 1;
+  min-width: 0;
+  min-height: 56px;
+  padding: 4px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-radius: 16px;
+  text-align: left;
+}
+.cd-add-main {
+  font-size: 20px;
+}
+.cd-add-price {
+  flex: none;
+  font-size: 20px;
+}
+.cd-add-sub {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* ======================================================================
+ * Cart page (/t/:token/cart)
+ * ====================================================================== */
+.cc-head {
+  justify-content: flex-start;
+  min-height: 84px;
+}
+.cc-back {
+  flex: none;
+  background: rgb(255 255 255 / 0.14);
+  color: var(--on-dark);
+}
+.cc-title {
+  flex: 1;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.cc-page {
+  padding: 16px 16px 8px;
+  gap: 12px;
+}
+.cc-alert {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--red);
+  color: var(--on-dark);
+  font-weight: 600;
+}
+.cc-lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.cc-line {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 14px 14px 8px;
+}
+.cc-line[data-refused='true'] {
+  border: 2px solid var(--red);
+  background: var(--red-bg);
+}
+.cc-line > p {
+  margin: 0;
+}
+.cc-line-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.cc-name {
+  min-width: 0;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.cc-variant {
+  color: var(--muted);
+  font-weight: 400;
+}
+.cc-line[data-refused='true'] .cc-item {
+  text-decoration: line-through;
+}
+.cc-line-price {
+  flex: none;
+  font-family: var(--font-head);
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.cc-line-wait {
+  flex: none;
+  color: var(--muted);
+  font-size: 14px;
+}
+.cc-line > .cc-reason {
+  margin: 4px 0 0;
+  color: var(--red);
+  font-weight: 700;
+}
+.cc-options {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+.cc-option {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.cc-option-price {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.cc-line > .cc-note {
+  margin: 6px 0 0;
+  font-style: italic;
+  color: var(--text);
+}
+.cc-dining {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  background: var(--green-bg);
+  color: var(--green);
+}
+.cc-dining[data-dining='takeaway'] {
+  background: var(--orange-bg);
+  color: var(--orange-text);
+}
+.cc-line-actions {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.cc-qty-text {
+  color: var(--muted);
+}
+.cc-links {
+  display: flex;
+  gap: 4px;
+}
+/* edit (pencil) / remove (trash): real buttons, 44x44 at least */
+.cc-icon {
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--green);
+  cursor: pointer;
+}
+.cc-icon-remove {
+  color: var(--red); /* #8E1B1B */
+}
+.cc-more {
+  min-height: 52px;
+  border: 2px dashed var(--green);
+  border-radius: 18px;
+  background: transparent;
+  color: var(--green);
+  font-family: var(--font-head);
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cc-bottom-space {
+  height: 170px;
+}
+.cc-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cc-sum {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.cc-count {
+  font-size: 17px;
+  color: var(--muted);
+}
+.cc-total {
+  font-family: var(--font-head);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--green);
+}
+.cc-hint {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.cc-send {
+  min-height: 52px;
+}
+.cc-send[aria-busy='true'] {
+  cursor: progress;
+}
+
+/* T5.4b: the result of pressing "ส่งออเดอร์", just above the button.
+ * Errors use the red bar of .cc-alert; the wait is calm green. */
+.cc-send-msg {
+  font-size: 16px;
+  line-height: 1.45;
+}
+.cc-wait {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--green-bg);
+  color: var(--green);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* T5.4b: "ส่งออเดอร์แล้ว" (/t/:token/sent) ------------------------------- */
+.cs-page {
+  padding: 24px 16px 32px;
+  gap: 16px;
+}
+.cs-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.cs-check {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--green);
+  color: var(--on-dark);
+}
+.cs-title {
+  font-family: var(--font-head);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--green);
+}
+.cs-title:focus {
+  outline: none;
+}
+.cs-body {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--text);
+}
+.cs-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 6px 14px;
+}
+.cs-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.cs-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: baseline;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.cs-name {
+  font-family: var(--font-head);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.35;
+  min-width: 0;
+}
+.cs-variant {
+  color: var(--muted);
+  font-weight: 400;
+}
+.cs-qty {
+  font-size: 16px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.cs-price {
+  font-family: var(--font-head);
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.cs-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0;
+  padding: 12px 0 8px;
+  font-size: 17px;
+  color: var(--muted);
+}
+.cs-total-value {
+  font-family: var(--font-head);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--green);
+  font-variant-numeric: tabular-nums;
+}
+.cs-notice {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--orange-bg);
+  color: var(--orange-text);
+  font-weight: 600;
+}
+.cs-more {
+  align-self: stretch;
+  min-height: 52px;
+}
+
+/* "เลิกทำ" inside the short message */
+.cm-toast-action {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+  border: 1.5px solid var(--on-dark);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--on-dark);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cm .cm-toast-action:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* ======================================================================
+ * T5.6: the bill (/t/:token/bill) and the "ดูบิล" buttons
+ * ====================================================================== */
+/* Secondary button on the menu: beside the search box, away from the cart bar at the bottom. */
+.cm-bill-link {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 2px solid var(--green);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--green);
+  font-family: var(--font-head);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+}
+/* Secondary button (outline): under the main one */
+.cm-button-secondary {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 28px;
+  border: 2px solid var(--green);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--green);
+  font-family: var(--font-head);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+}
+.cs-bill {
+  align-self: stretch;
+}
+
+.cb-page {
+  padding: 16px 16px 8px;
+  gap: 12px;
+}
+.cb-space {
+  height: 120px;
+}
+.cb-update {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.cb-updated {
+  font-size: 16px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.cb-refresh {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 18px;
+  border: 2px solid var(--green);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--green);
+  font: inherit;
+  font-family: var(--font-head);
+  font-weight: 700;
+  cursor: pointer;
+}
+.cb-refresh:disabled {
+  border-color: var(--disabled);
+  color: var(--muted);
+  cursor: default;
+}
+.cb-retry {
+  min-height: 48px;
+  padding: 12px 20px;
+  border: 2px solid var(--green);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--green);
+  font-family: var(--font-head);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.cb-stale {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--orange-bg);
+  color: var(--orange-text);
+  font-weight: 700;
+}
+.cb-round {
+  padding-top: 12px;
+}
+.cb-round-title {
+  margin: 0 0 2px;
+  font-family: var(--font-head);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--green);
+}
+.cb-row .cs-name {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.cb-dish {
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.cb-detail {
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.cb-tag {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.cb-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--red-bg);
+  color: var(--red);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 700;
+}
+/* A cancelled dish: name and price struck through (the total does not count it). */
+.cb-row[data-cancelled='true'] .cb-struck {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.cb-total {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.cb-total-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0;
+}
+.cb-total-label {
+  font-size: 18px;
+  color: var(--muted);
+}
+.cb-total-value {
+  font-family: var(--font-head);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--green);
+  font-variant-numeric: tabular-nums;
+}
+/* T7.7: just paid (instead of "ยังไม่มีรายการที่สั่ง") */
+.cb-paid {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 14px;
+}
+.cb-paid-title {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--green);
+  font-variant-numeric: tabular-nums;
+}
+/* "ไปเลือกเมนู" under that card: secondary, coloured as "อัปเดต" */
+.cb-to-menu {
+  min-height: 48px;
+  padding: 0 28px;
+  border: 2px solid var(--green);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--green);
+  font-family: var(--font-head);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.cb-pay {
+  margin: 0;
+  font-size: 16px;
+  color: var(--muted);
+}

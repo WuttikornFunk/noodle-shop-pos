@@ -1,0 +1,11 @@
+-- T1.2: first migration — intentionally contains no schema changes.
+--
+-- It marks the start of the migration history so that `supabase db reset`
+-- always rebuilds the local database from the files in this folder only.
+--
+-- Real tables start in later tasks:
+--   T1.3 — users/roles and minimum access rules (RLS)
+--   T2.1 — menu tables
+--
+-- Never edit a migration after it has been merged; add a new one with
+-- `npx supabase migration new <name>` instead.
