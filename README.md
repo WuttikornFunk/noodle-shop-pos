@@ -166,11 +166,11 @@ Results of a full run on one Windows development machine on 30 December 2026:
 
 | Suite | What it checks | Result | Time | Runs in CI |
 |---|---|---|---|---|
-| `npm test` | logic, components, repository rules | 2,489 passed | 17 s | yes |
-| `npm run test:db` | database functions, rights and constraints (pgTAP) | 2,758 passed | 30 s | yes |
-| `npm run test:integration` | the client against a full local Supabase | 133 passed | 45 s | yes |
-| `npm run test:e2e` | whole flows in Chromium | 286 passed | 26 min | no, local only |
-| `npm run test:csp` | the built site under the enforced CSP | 6 passed | 1.6 min | no, local only |
+| `npm test` | logic, components, repository rules | 2,489 passed | 52 s | yes |
+| `npm run test:db` | database functions, rights and constraints (pgTAP) | 2,758 passed | 33 s | yes |
+| `npm run test:integration` | the client against a full local Supabase | 133 passed | 69 s | yes |
+| `npm run test:e2e` | whole flows in Chromium | 286 passed | 25 min | no, local only |
+| `npm run test:csp` | the built site under the enforced CSP | 6 passed | 1.7 min | no, local only |
 
 CI also runs lint, type checking and the build on every pull request.
 
